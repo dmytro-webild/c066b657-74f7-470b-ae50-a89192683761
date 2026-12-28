@@ -2,7 +2,6 @@ import { motion, useReducedMotion } from "motion/react";
 import { Play } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import PredictiveArcBackground from "@/components/backgrounds/PredictiveArcBackground";
 import SoundRing from "@/components/kit/SoundRing";
 import WeightShiftHeading from "@/components/showcase/WeightShiftHeading";
 import Media from "@/components/kit/Media";
@@ -66,8 +65,6 @@ const HeroCardHand = ({
         className,
       )}
     >
-      <PredictiveArcBackground className="absolute" />
-
       <div className="relative mx-auto flex w-[var(--container)] flex-col items-center text-center">
         {availability && (
           <motion.div
