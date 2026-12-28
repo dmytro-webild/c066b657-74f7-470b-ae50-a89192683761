@@ -4,7 +4,6 @@ import FooterCycleWordmark from "@/components/sections/footer/FooterCycleWordmar
 import { MusicPlayerProvider } from "@/context/MusicPlayerContext";
 import MusicPlayerDock from "@/components/MusicPlayerDock";
 import CinematicAtmosphere from "@/components/kit/CinematicAtmosphere";
-import StrandField from "@/components/kit/StrandField";
 import { ARTIST } from "@/data/music";
 
 export default function Layout() {
@@ -17,7 +16,6 @@ export default function Layout() {
         data-pattern="none"
       >
         <CinematicAtmosphere />
-        <StrandField adaptive />
         <header data-webild-section="Header">
           <NavbarPillCollapse
             brand={ARTIST.name}
