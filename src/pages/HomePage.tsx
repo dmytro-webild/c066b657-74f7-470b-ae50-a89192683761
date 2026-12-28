@@ -1,3 +1,5 @@
+import { useMemo, useState } from "react";
+import { ExternalLink, Music, Pause, Play, Video } from "lucide-react";
 import LaunchfolioLoader from "@/components/kit/LaunchfolioLoader";
 import HeroCardHand from "@/components/sections/hero/HeroCardHand";
 import LiquidGlassCarousel from "@/components/library/osmo/sliders/LiquidGlassCarousel";
@@ -9,18 +11,65 @@ import ContactBookingCard from "@/components/sections/contact/ContactBookingCard
 import { useMusicPlayer } from "@/context/musicPlayerState";
 import { ARTIST, PLATFORMS, TRACKS, YUGA_SERIES } from "@/data/music";
 
-const CAROUSEL_ITEMS = TRACKS.map((track) => ({
-  image: track.image,
-  title: track.title,
-  subtitle: track.subtitle,
-  mood: track.mood,
-  accent: track.accent,
-  alt: track.alt,
-  href: track.youtubeUrl,
-}));
+type CatalogueFilter = "all" | "youtube" | "spotify";
+
+const YOUTUBE_COUNT = TRACKS.filter((t) => t.source === "youtube").length;
+const SPOTIFY_COUNT = TRACKS.filter((t) => t.source === "spotify").length;
+
+const FILTERS: { id: CatalogueFilter; label: string; count: number }[] = [
+  { id: "all", label: "All Releases", count: TRACKS.length },
+  { id: "youtube", label: "YouTube Videos", count: YOUTUBE_COUNT },
+  { id: "spotify", label: "Spotify Audio", count: SPOTIFY_COUNT },
+];
 
 export default function HomePage() {
-  const { currentIndex, isPlaying, playerMode, playTrack } = useMusicPlayer();
+  const { currentIndex, isPlaying, playTrack } = useMusicPlayer();
+  const [filter, setFilter] = useState<CatalogueFilter>("all");
+
+  const filteredEntries = useMemo(
+    () =>
+      TRACKS.map((track, globalIndex) => ({ track, globalIndex })).filter(
+        ({ track }) => filter === "all" || track.source === filter,
+      ),
+    [filter],
+  );
+
+  const carouselItems = useMemo(
+    () =>
+      filteredEntries.map(({ track }) => ({
+        image: track.image,
+        title: track.title,
+        subtitle: track.subtitle,
+        mood: track.mood,
+        accent: track.accent,
+        alt: track.alt,
+        source: track.source,
+        href:
+          track.source === "youtube"
+            ? (track.youtubeUrl ?? ARTIST.youtubeChannelUrl)
+            : (track.spotifyUrl ?? ARTIST.spotifyArtistUrl),
+        hrefLabel:
+          track.source === "youtube" ? "Open on YouTube" : "Open on Spotify",
+        playLabel:
+          track.source === "youtube"
+            ? "Play Video"
+            : track.spotifyEmbedUrl && track.spotifyEmbedUrl !== ARTIST.spotifyEmbedUrl
+              ? "Preview on Spotify"
+              : "Open in Spotify",
+      })),
+    [filteredEntries],
+  );
+
+  const activeFilteredIndex = filteredEntries.findIndex(
+    (entry) => entry.globalIndex === currentIndex,
+  );
+
+  const handlePlayFiltered = (filteredIdx: number) => {
+    const entry = filteredEntries[filteredIdx];
+    if (entry) {
+      playTrack(entry.globalIndex);
+    }
+  };
 
   return (
     <>
@@ -56,12 +105,141 @@ export default function HomePage() {
         <LiquidGlassCarousel
           titleQuiet="01 / Official Releases"
           title="Spin the Catalogue"
-          description="Official lyric videos and songs from Tusharr Medade. Drag or step through the glass lens and click to play with sound inside the site."
-          items={CAROUSEL_ITEMS}
-          activeTrackIndex={currentIndex}
-          isPlaying={isPlaying && playerMode === "youtube"}
-          onPlayItem={playTrack}
+          description="Every official YouTube lyric video and Spotify audio release by Tusharr Medade in one interactive glass carousel. Filter, drag, or click any sleeve to listen right here."
+          items={carouselItems}
+          activeTrackIndex={activeFilteredIndex >= 0 ? activeFilteredIndex : undefined}
+          isPlaying={isPlaying}
+          onPlayItem={handlePlayFiltered}
           wheel="horizontal"
+          filterSlot={
+            <>
+              {FILTERS.map((item) => {
+                const selected = filter === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setFilter(item.id)}
+                    aria-pressed={selected}
+                    className={
+                      selected
+                        ? "inline-flex items-center gap-2 rounded-full border border-accent/60 bg-primary px-4 py-2 text-[length:var(--text-label)] font-semibold text-primary-foreground shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--primary)_70%,transparent)] transition-colors"
+                        : "inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground backdrop-blur-md transition-colors hover:border-foreground/30 hover:text-foreground"
+                    }
+                  >
+                    {item.id === "youtube" && <Video className="size-3.5" aria-hidden="true" />}
+                    {item.id === "spotify" && <Music className="size-3.5" aria-hidden="true" />}
+                    <span>{item.label}</span>
+                    <span className="tabular-nums opacity-75">{item.count}</span>
+                  </button>
+                );
+              })}
+            </>
+          }
+          footerSlot={
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="kit-card flex flex-col gap-4 p-4 sm:p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[length:var(--text-label)] font-semibold uppercase tracking-[0.08em] text-accent">
+                      Spotify Embed
+                    </p>
+                    <h3 className="mt-0.5 text-[length:var(--text-body-lg)] font-semibold leading-tight text-foreground">
+                      Top Tracks on Spotify
+                    </h3>
+                  </div>
+                  <a
+                    href={ARTIST.spotifyArtistUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    Profile
+                    <ExternalLink className="size-3" aria-hidden="true" />
+                  </a>
+                </div>
+                <div className="overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep">
+                  <iframe
+                    src={ARTIST.spotifyEmbedUrl}
+                    title={`${ARTIST.name} Top Tracks on Spotify`}
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                    className="block h-[352px] w-full border-0"
+                  />
+                </div>
+              </div>
+
+              <div className="kit-card flex flex-col gap-3 p-4 sm:p-5 lg:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+                  <div>
+                    <p className="text-[length:var(--text-label)] font-semibold uppercase tracking-[0.08em] text-accent">
+                      Complete Index
+                    </p>
+                    <h3 className="mt-0.5 text-[length:var(--text-body-lg)] font-semibold leading-tight text-foreground">
+                      {filter === "all"
+                        ? "All Videos & Audio"
+                        : filter === "youtube"
+                          ? "Official YouTube Lyric Videos"
+                          : "Spotify Singles & Top Tracks"}
+                    </h3>
+                  </div>
+                  <a
+                    href={ARTIST.youtubeChannelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    YouTube Channel
+                    <ExternalLink className="size-3" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <ul className="grid max-h-[340px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+                  {filteredEntries.map(({ track, globalIndex }, i) => {
+                    const isActive = globalIndex === currentIndex;
+                    return (
+                      <li key={track.id}>
+                        <button
+                          type="button"
+                          onClick={() => playTrack(globalIndex)}
+                          className={
+                            isActive
+                              ? "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-accent/50 bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] px-3 py-2.5 text-left text-foreground transition-colors"
+                              : "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-transparent bg-background/40 px-3 py-2.5 text-left text-muted-foreground transition-colors hover:border-border hover:bg-secondary/60 hover:text-foreground"
+                          }
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span className="w-5 shrink-0 text-[length:var(--text-label)] tabular-nums opacity-65">
+                              {String(i + 1).padStart(2, "0")}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-[length:var(--text-small)] font-semibold leading-tight text-foreground">
+                                {track.title}
+                              </p>
+                              <p className="truncate text-[0.7rem] opacity-75">
+                                {track.source === "spotify" ? "Spotify" : "YouTube"}
+                                {track.duration ? ` · ${track.duration}` : ""}
+                              </p>
+                            </div>
+                          </div>
+                          {isActive && track.source === "youtube" && isPlaying ? (
+                            <Pause className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                          ) : track.source === "spotify" ? (
+                            <Music
+                              className={`size-3.5 shrink-0 ${isActive ? "text-[#1db954]" : "opacity-65"}`}
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Play className="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          }
         />
       </div>
 
@@ -76,7 +254,7 @@ export default function HomePage() {
           socials={[
             {
               text: "Spotify",
-              href: "https://open.spotify.com/artist/239ly1nbPrejM38qzDZBgg",
+              href: ARTIST.spotifyArtistUrl,
             },
             {
               text: "JioSaavn",
@@ -88,7 +266,7 @@ export default function HomePage() {
             },
             {
               text: "YouTube",
-              href: "https://youtube.com/channel/UC5O1yNTfKDc_6OfcvMp6uvg/",
+              href: ARTIST.youtubeChannelUrl,
             },
             {
               text: "SoundCloud",
@@ -187,7 +365,7 @@ export default function HomePage() {
             {
               title: "Can I play Tusharr Medade's music right here?",
               description:
-                "Yes. Click Play Music in the hero, select any release in the glass carousel, or open the player dock in the corner to switch between official lyric videos and the Spotify artist player.",
+                "Yes. Click Play Music in the hero, filter between YouTube videos and Spotify audio in the glass carousel, or use the player dock in the corner to jump between every release.",
             },
             {
               title: "Where can I stream the full catalogue?",
@@ -235,7 +413,7 @@ export default function HomePage() {
           cardDescription="Stream Hindi love songs, dark anthems, Marathi dance tracks, and The Yuga Project releases on Spotify, JioSaavn, Gaana, and YouTube."
           cta={{
             text: "Open Spotify",
-            href: "https://open.spotify.com/artist/239ly1nbPrejM38qzDZBgg",
+            href: ARTIST.spotifyArtistUrl,
           }}
           imageSrc={ARTIST.cinematicVisual}
           imageAlt="Atmospheric cinematic music visual"

@@ -3,6 +3,8 @@ import NavbarPillCollapse from "@/components/navbars/NavbarPillCollapse";
 import FooterCycleWordmark from "@/components/sections/footer/FooterCycleWordmark";
 import { MusicPlayerProvider } from "@/context/MusicPlayerContext";
 import MusicPlayerDock from "@/components/MusicPlayerDock";
+import CinematicAtmosphere from "@/components/kit/CinematicAtmosphere";
+import StrandField from "@/components/kit/StrandField";
 import { ARTIST } from "@/data/music";
 
 export default function Layout() {
@@ -14,6 +16,8 @@ export default function Layout() {
         data-card="filled"
         data-pattern="none"
       >
+        <CinematicAtmosphere />
+        <StrandField adaptive />
         <header data-webild-section="Header">
           <NavbarPillCollapse
             brand={ARTIST.name}
@@ -32,14 +36,14 @@ export default function Layout() {
           />
         </header>
         <main
-          className="flex-grow"
+          className="relative z-10 flex-grow"
           data-button="square"
           data-card="filled"
           data-pattern="none"
         >
           <Outlet />
         </main>
-        <footer data-webild-section="Footer" data-section="footer">
+        <footer data-webild-section="Footer" data-section="footer" className="relative z-10">
           <FooterCycleWordmark
             brand={ARTIST.name}
             titleLead="Let's"
@@ -60,7 +64,7 @@ export default function Layout() {
             socials={[
               {
                 text: "Spotify",
-                href: "https://open.spotify.com/artist/239ly1nbPrejM38qzDZBgg",
+                href: ARTIST.spotifyArtistUrl,
               },
               {
                 text: "JioSaavn",
@@ -72,7 +76,7 @@ export default function Layout() {
               },
               {
                 text: "YouTube",
-                href: "https://youtube.com/channel/UC5O1yNTfKDc_6OfcvMp6uvg/",
+                href: ARTIST.youtubeChannelUrl,
               },
               {
                 text: "SoundCloud",

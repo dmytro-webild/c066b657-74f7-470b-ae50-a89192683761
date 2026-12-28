@@ -49,7 +49,9 @@ export default function MusicPlayerDock() {
     toggleMinimized,
   } = useMusicPlayer();
 
-  const isYouTube = playerMode === "youtube";
+  const hasYouTube = Boolean(currentTrack.youtubeId);
+  const isYouTube = playerMode === "youtube" && hasYouTube;
+  const fallbackYouTubeIndex = tracks.findIndex((t) => Boolean(t.youtubeId));
 
   useEffect(() => {
     if (!isOpen || !isYouTube) return;
@@ -67,7 +69,17 @@ export default function MusicPlayerDock() {
     postYouTubeCommand(iframeRef.current, isPlaying ? "playVideo" : "pauseVideo");
   };
 
-  const ytSrc = `https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`;
+  const ytSrc = currentTrack.youtubeId
+    ? `https://www.youtube-nocookie.com/embed/${currentTrack.youtubeId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1&playsinline=1`
+    : "";
+
+  const spotifySrc = currentTrack.spotifyEmbedUrl ?? ARTIST.spotifyEmbedUrl;
+  const externalHref = isYouTube
+    ? (currentTrack.youtubeUrl ?? ARTIST.youtubeChannelUrl)
+    : (currentTrack.spotifyUrl ?? ARTIST.spotifyArtistUrl);
+  const externalLabel = isYouTube ? "YouTube" : "Spotify";
+  const isArtistSpotifyEmbed =
+    !isYouTube && spotifySrc === ARTIST.spotifyEmbedUrl;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex justify-end p-4 sm:p-5">
@@ -82,7 +94,7 @@ export default function MusicPlayerDock() {
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             onClick={() => playTrack(currentIndex)}
             aria-label={`Play ${currentTrack.title} by ${ARTIST.name}`}
-            className="pointer-events-auto group flex items-center gap-3 rounded-full border border-border bg-[color-mix(in_srgb,var(--card)_88%,transparent)] py-2 pl-2 pr-4 text-foreground shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5"
+            className="pointer-events-auto group flex items-center gap-3 rounded-full border border-border bg-[color-mix(in_srgb,var(--card)_82%,transparent)] py-2 pl-2 pr-4 text-foreground shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5"
           >
             <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[inset_0_2px_4px_0_rgb(255_255_255_/_0.3)]">
               <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
@@ -104,7 +116,7 @@ export default function MusicPlayerDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 20, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-            className="pointer-events-auto w-full max-w-[23rem] overflow-hidden rounded-[var(--radius-card)] border border-border bg-[color-mix(in_srgb,var(--card)_92%,transparent)] text-foreground shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+            className="pointer-events-auto w-full max-w-[24rem] overflow-hidden rounded-[var(--radius-card)] border border-border bg-[color-mix(in_srgb,var(--card)_88%,transparent)] text-foreground shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
           >
             <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -112,16 +124,23 @@ export default function MusicPlayerDock() {
                   {isYouTube && isPlaying && !reduce && (
                     <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-75" />
                   )}
-                  <span className="relative inline-flex size-2 rounded-full bg-accent" />
+                  <span
+                    className={`relative inline-flex size-2 rounded-full ${
+                      isYouTube ? "bg-accent" : "bg-[#1db954]"
+                    }`}
+                  />
                 </span>
                 <div className="flex min-w-0 flex-col">
                   <p className="truncate text-[length:var(--text-small)] font-semibold leading-tight">
-                    {isYouTube ? currentTrack.title : ARTIST.name}
+                    {currentTrack.title}
                   </p>
                   <p className="truncate text-[length:var(--text-label)] text-muted-foreground">
+                    {ARTIST.name} ·{" "}
                     {isYouTube
-                      ? `${ARTIST.name} · ${currentTrack.mood}`
-                      : "Spotify Artist Player"}
+                      ? "YouTube Video"
+                      : isArtistSpotifyEmbed
+                        ? "Open in Spotify"
+                        : "Spotify Preview"}
                   </p>
                 </div>
               </div>
@@ -155,20 +174,26 @@ export default function MusicPlayerDock() {
                   <div className="inline-flex rounded-full border border-border bg-background/70 p-0.5 text-[length:var(--text-label)]">
                     <button
                       type="button"
-                      onClick={() => setPlayerMode("youtube")}
+                      onClick={() => {
+                        if (hasYouTube) {
+                          setPlayerMode("youtube");
+                        } else if (fallbackYouTubeIndex >= 0) {
+                          playTrack(fallbackYouTubeIndex);
+                        }
+                      }}
                       className={`rounded-full px-3 py-1 font-semibold transition-colors ${
-                        playerMode === "youtube"
+                        isYouTube
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      Official Video
+                      YouTube
                     </button>
                     <button
                       type="button"
                       onClick={() => setPlayerMode("spotify")}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold transition-colors ${
-                        playerMode === "spotify"
+                        !isYouTube
                           ? "bg-primary text-primary-foreground"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
@@ -178,17 +203,17 @@ export default function MusicPlayerDock() {
                     </button>
                   </div>
                   <a
-                    href={currentTrack.youtubeUrl}
+                    href={externalHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[length:var(--text-label)] font-medium text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    YouTube
+                    {externalLabel}
                     <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                 </div>
 
-                {playerMode === "youtube" ? (
+                {isYouTube ? (
                   <div className="relative aspect-video w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep">
                     <iframe
                       ref={iframeRef}
@@ -202,20 +227,32 @@ export default function MusicPlayerDock() {
                     />
                   </div>
                 ) : (
-                  <div className="relative h-[152px] w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep">
-                    <iframe
-                      src={ARTIST.spotifyEmbedUrl}
-                      title={`${ARTIST.name} on Spotify`}
-                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      loading="lazy"
-                      className="size-full border-0"
-                    />
+                  <div className="space-y-2">
+                    {isArtistSpotifyEmbed && (
+                      <p className="px-0.5 text-[length:var(--text-label)] leading-snug text-muted-foreground">
+                        Top tracks from {ARTIST.name} on Spotify. Press play in the embed or open Spotify to listen.
+                      </p>
+                    )}
+                    <div
+                      className={`relative w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep ${
+                        isArtistSpotifyEmbed ? "h-[232px]" : "h-[152px]"
+                      }`}
+                    >
+                      <iframe
+                        key={spotifySrc}
+                        src={spotifySrc}
+                        title={`${currentTrack.title} — ${ARTIST.name} on Spotify`}
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        className="size-full border-0"
+                      />
+                    </div>
                   </div>
                 )}
 
-                <div className="flex max-h-28 flex-col gap-1 overflow-y-auto pr-0.5">
+                <div className="flex max-h-32 flex-col gap-1 overflow-y-auto pr-0.5">
                   {tracks.map((track, idx) => {
-                    const active = idx === currentIndex && playerMode === "youtube";
+                    const active = idx === currentIndex;
                     return (
                       <button
                         key={track.id}
@@ -234,9 +271,17 @@ export default function MusicPlayerDock() {
                           <span className="truncate text-[length:var(--text-small)] font-medium">
                             {track.title}
                           </span>
+                          <span className="shrink-0 rounded-full border border-border px-1.5 py-0.5 text-[0.6rem] font-semibold uppercase tracking-[0.04em] opacity-80">
+                            {track.source === "youtube" ? "YT" : "SP"}
+                          </span>
                         </span>
-                        {active && isPlaying ? (
+                        {active && isYouTube && isPlaying ? (
                           <Pause className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+                        ) : track.source === "spotify" ? (
+                          <Music
+                            className={`size-3.5 shrink-0 ${active ? "text-[#1db954]" : "opacity-60"}`}
+                            aria-hidden="true"
+                          />
                         ) : (
                           <Play className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
                         )}
@@ -300,14 +345,35 @@ export default function MusicPlayerDock() {
               </div>
             ) : (
               <div className="flex items-center justify-between gap-2 border-t border-border bg-background/50 px-3.5 py-2.5">
-                <p className="text-[length:var(--text-label)] text-muted-foreground">
-                  {isMinimized
-                    ? "Expand to use Spotify controls."
-                    : "Use the Spotify controls above to play or mute."}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={prev}
+                    aria-label="Previous track"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <SkipBack className="size-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={next}
+                    aria-label="Next track"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                  >
+                    <SkipForward className="size-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <span className="text-[length:var(--text-label)] tabular-nums text-muted-foreground">
+                  {String(currentIndex + 1).padStart(2, "0")}/
+                  {String(tracks.length).padStart(2, "0")}
+                </span>
                 <button
                   type="button"
-                  onClick={() => setPlayerMode("youtube")}
+                  onClick={() => {
+                    if (fallbackYouTubeIndex >= 0) {
+                      playTrack(fallbackYouTubeIndex);
+                    }
+                  }}
                   className="shrink-0 rounded-full border border-border px-2.5 py-1 text-[length:var(--text-label)] font-semibold text-foreground transition-colors hover:bg-secondary"
                 >
                   Video mode

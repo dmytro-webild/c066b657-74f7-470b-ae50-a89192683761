@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import * as THREE from "three";
@@ -19,6 +20,9 @@ export interface LiquidGlassItem {
   accent?: string;
   alt?: string;
   href?: string;
+  hrefLabel?: string;
+  source?: "youtube" | "spotify";
+  playLabel?: string;
 }
 
 interface LiquidGlassCarouselProps {
@@ -31,6 +35,8 @@ interface LiquidGlassCarouselProps {
   activeTrackIndex?: number;
   isPlaying?: boolean;
   onPlayItem?: (index: number) => void;
+  filterSlot?: ReactNode;
+  footerSlot?: ReactNode;
   className?: string;
 }
 
@@ -181,34 +187,64 @@ const backgroundOf = (element: HTMLElement) => {
 const createFallbackSleeveTexture = (item: LiquidGlassItem) => {
   const canvas = document.createElement("canvas");
   canvas.width = 640;
-  canvas.height = 480;
+  canvas.height = 640;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const grad = ctx.createLinearGradient(0, 0, 640, 480);
+    const grad = ctx.createRadialGradient(200, 180, 40, 320, 320, 520);
     grad.addColorStop(0, item.accent ?? "#e12d45");
-    grad.addColorStop(0.55, "#240c15");
-    grad.addColorStop(1, "#0a0507");
+    grad.addColorStop(0.55, "#1a0a10");
+    grad.addColorStop(1, "#070305");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 640, 480);
+    ctx.fillRect(0, 0, 640, 640);
 
-    ctx.strokeStyle = "rgba(255,255,255,0.16)";
-    ctx.lineWidth = 2;
-    for (let r = 80; r <= 240; r += 36) {
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1.5;
+    for (let r = 84; r <= 270; r += 26) {
       ctx.beginPath();
-      ctx.arc(320, 240, r, 0, Math.PI * 2);
+      ctx.arc(320, 320, r, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    ctx.fillStyle = "rgba(255,255,255,0.92)";
-    ctx.font = "600 40px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.arc(320, 320, 52, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.font = "600 18px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(item.title, 320, 248);
+    const sourceText = item.source === "spotify" ? "SPOTIFY AUDIO" : "OFFICIAL RELEASE";
+    ctx.fillText(sourceText, 320, 224);
+
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
+    ctx.font = "700 42px sans-serif";
+    const words = item.title.split(" ");
+    const lines: string[] = [];
+    let current = "";
+    for (const w of words) {
+      const next = current ? `${current} ${w}` : w;
+      if (next.length > 16 && current) {
+        lines.push(current);
+        current = w;
+      } else {
+        current = next;
+      }
+    }
+    if (current) lines.push(current);
+    const startY = 318 - (lines.length - 1) * 26;
+    lines.slice(0, 3).forEach((line, idx) => {
+      ctx.fillText(line, 320, startY + idx * 52);
+    });
 
     if (item.mood) {
       ctx.fillStyle = "rgba(255,255,255,0.68)";
-      ctx.font = "500 18px sans-serif";
-      ctx.fillText(item.mood.toUpperCase(), 320, 286);
+      ctx.font = "500 20px sans-serif";
+      ctx.fillText(item.mood.toUpperCase(), 320, 446);
     }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.18)";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(24, 24, 592, 592);
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -226,6 +262,8 @@ const LiquidGlassCarousel = ({
   activeTrackIndex,
   isPlaying = false,
   onPlayItem,
+  filterSlot,
+  footerSlot,
   className,
 }: LiquidGlassCarouselProps) => {
   const wrapperRef = useRef<HTMLElement>(null);
@@ -236,6 +274,8 @@ const LiquidGlassCarousel = ({
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const goRef = useRef<(step: number) => void>(() => {});
   const onPlayRef = useRef(onPlayItem);
+  const itemsRef = useRef<LiquidGlassItem[]>(items);
+  const swapItemsRef = useRef<(nextItems: LiquidGlassItem[]) => void>(() => {});
   const activeRef = useRef(0);
   const [canvasOn, setCanvasOn] = useState(false);
   const [active, setActive] = useState(0);
@@ -245,13 +285,17 @@ const LiquidGlassCarousel = ({
   }, [onPlayItem]);
 
   useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  useEffect(() => {
     activeRef.current = active;
   }, [active]);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const mount = canvasRef.current;
-    if (!wrapper || !mount || !items.length) return;
+    if (!wrapper || !mount) return;
 
     const sideRoom = 0.25;
     const panelHeight = 0.56;
@@ -282,7 +326,9 @@ const LiquidGlassCarousel = ({
     const flickIdle = 90;
 
     const setup = () => {
-      const total = items.length;
+      let currentItems: LiquidGlassItem[] = itemsRef.current;
+      let total = currentItems.length;
+      let lastAppliedItems: LiquidGlassItem[] | null = null;
       let W = Math.max(1, mount.clientWidth);
       let H = Math.max(1, mount.clientHeight);
       let narrow = W < narrowBreakpoint;
@@ -296,20 +342,21 @@ const LiquidGlassCarousel = ({
       const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -100, 100);
       camera.position.z = 10;
       const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
-      const sources: { tex: THREE.Texture | null; aspect: number }[] = items.map(() => ({
-        tex: null,
-        aspect: 4 / 3,
-      }));
+      const textureCache = new Map<string, { tex: THREE.Texture; aspect: number }>();
+      let sources: { tex: THREE.Texture | null; aspect: number }[] = [];
       const loader = new THREE.TextureLoader();
       loader.setCrossOrigin("anonymous");
       let disposed = false;
+      let swapGen = 0;
+
+      const cacheKeyFor = (item: LiquidGlassItem) =>
+        item.image ? `img:${item.image}` : `fallback:${item.source ?? ""}:${item.title}:${item.accent ?? ""}:${item.mood ?? ""}`;
 
       const measurePanel = () => {
         let widest = 1;
         for (let i = 0; i < sources.length; i++) widest = Math.max(widest, sources[i].aspect);
         panelH = Math.min(H * panelHeight, (W * panelWidthMax) / widest);
       };
-      measurePanel();
 
       const fitToPanel = (image: HTMLImageElement) => {
         const cap = Math.round(panelH * Math.min(window.devicePixelRatio || 1, 2) * textureDetail);
@@ -323,7 +370,7 @@ const LiquidGlassCarousel = ({
         return scaled;
       };
 
-      const slotWidth = (index: number) => sources[index].aspect * panelH + panelGap;
+      const slotWidth = (index: number) => (sources[index]?.aspect ?? 4 / 3) * panelH + panelGap;
       let offsets: number[] = [];
       let totalWidth = 0;
       const recomputeTotal = () => {
@@ -335,15 +382,15 @@ const LiquidGlassCarousel = ({
         }
         totalWidth = acc;
       };
-      recomputeTotal();
-      const slotCenter = (index: number) => offsets[index] + slotWidth(index) / 2 - panelGap / 2;
+      const slotCenter = (index: number) => (offsets[index] ?? 0) + slotWidth(index) / 2 - panelGap / 2;
       const centerForIndex = (index: number) => {
+        if (!total) return 0;
         const loop = Math.floor(index / total);
         const s = ((index % total) + total) % total;
         return slotCenter(s) + loop * totalWidth;
       };
       const nearestIndex = (value: number) => {
-        if (!totalWidth) return 0;
+        if (!totalWidth || !total) return 0;
         let best = 0;
         let bestDist = Infinity;
         for (let i = 0; i < total; i++) {
@@ -357,10 +404,10 @@ const LiquidGlassCarousel = ({
         }
         return best;
       };
-      const sourceIndex = (value: number) => ((nearestIndex(value) % total) + total) % total;
+      const sourceIndex = (value: number) => (total ? ((nearestIndex(value) % total) + total) % total : 0);
 
-      let scroll = centerForIndex(0);
-      let target = scroll;
+      let scroll = 0;
+      let target = 0;
       let userInteracted = false;
       let velocity = 0;
       let prevScroll = 0;
@@ -369,55 +416,121 @@ const LiquidGlassCarousel = ({
       let snapped = false;
       let lastCenter = -1;
 
-      items.forEach((item, i) => {
-        loader.load(
-          item.image,
-          (tex) => {
-            if (disposed) {
-              tex.dispose();
-              return;
-            }
-            const img = tex.image as HTMLImageElement;
-            if (!img.naturalWidth || !img.naturalHeight) return;
-            sources[i].aspect = img.naturalWidth / img.naturalHeight;
-            measurePanel();
-            tex.image = fitToPanel(img) as HTMLImageElement;
-            tex.minFilter = THREE.LinearMipmapLinearFilter;
-            tex.magFilter = THREE.LinearFilter;
-            tex.generateMipmaps = true;
-            tex.anisotropy = maxAnisotropy;
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.needsUpdate = true;
-            sources[i].tex = tex;
-            recomputeTotal();
-            if (!userInteracted) {
-              scroll = centerForIndex(0);
-              target = scroll;
-            }
-          },
-          undefined,
-          () => {
-            if (disposed) return;
-            const fallback = createFallbackSleeveTexture(item);
-            sources[i].aspect = 4 / 3;
-            sources[i].tex = fallback;
-            measurePanel();
-            recomputeTotal();
-          },
-        );
-      });
-
       const panelGeometry = new THREE.PlaneGeometry(1, 1);
-      const pool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; srcIndex: number; bound: boolean }[] = [];
-      for (let r = 0; r < repeats; r++) {
-        for (let i = 0; i < total; i++) {
+      const pool: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; boundTex: THREE.Texture | null }[] = [];
+      const ensurePoolSize = (needed: number) => {
+        while (pool.length < needed) {
           const mat = new THREE.MeshBasicMaterial({ color: 0x241219, transparent: true });
           const mesh = new THREE.Mesh(panelGeometry, mat);
           mesh.visible = false;
           scene.add(mesh);
-          pool.push({ mesh, mat, srcIndex: i, bound: false });
+          pool.push({ mesh, mat, boundTex: null });
         }
-      }
+      };
+
+      const applyItems = (nextItems: LiquidGlassItem[]) => {
+        if (nextItems === lastAppliedItems) return;
+        lastAppliedItems = nextItems;
+        const gen = ++swapGen;
+        currentItems = nextItems;
+        total = nextItems.length;
+        sources = nextItems.map((item) => {
+          const cached = textureCache.get(cacheKeyFor(item));
+          return cached ? { tex: cached.tex, aspect: cached.aspect } : { tex: null, aspect: 4 / 3 };
+        });
+        ensurePoolSize(repeats * total);
+        for (let pIdx = 0; pIdx < pool.length; pIdx++) {
+          pool[pIdx].mesh.visible = false;
+        }
+        measurePanel();
+        recomputeTotal();
+        userInteracted = false;
+        velocity = 0;
+        scrollEnergy = 0;
+        scroll = centerForIndex(0);
+        target = scroll;
+        prevScroll = scroll;
+        lastCenter = -1;
+        snapped = true;
+        activeRef.current = 0;
+        setActive(0);
+
+        nextItems.forEach((item, i) => {
+          const key = cacheKeyFor(item);
+          if (textureCache.has(key)) return;
+          if (!item.image) {
+            const fallback = createFallbackSleeveTexture(item);
+            textureCache.set(key, { tex: fallback, aspect: 1 });
+            if (gen === swapGen && sources[i]) {
+              sources[i].aspect = 1;
+              sources[i].tex = fallback;
+              measurePanel();
+              recomputeTotal();
+              if (!userInteracted) {
+                scroll = centerForIndex(0);
+                target = scroll;
+              }
+            }
+            return;
+          }
+          loader.load(
+            item.image,
+            (tex) => {
+              if (disposed) {
+                tex.dispose();
+                return;
+              }
+              const img = tex.image as HTMLImageElement;
+              if (!img.naturalWidth || !img.naturalHeight) {
+                tex.dispose();
+                const fallback = createFallbackSleeveTexture(item);
+                textureCache.set(key, { tex: fallback, aspect: 1 });
+                if (gen === swapGen && sources[i]) {
+                  sources[i].aspect = 1;
+                  sources[i].tex = fallback;
+                  measurePanel();
+                  recomputeTotal();
+                }
+                return;
+              }
+              const aspect = img.naturalWidth / img.naturalHeight;
+              tex.image = fitToPanel(img) as HTMLImageElement;
+              tex.minFilter = THREE.LinearMipmapLinearFilter;
+              tex.magFilter = THREE.LinearFilter;
+              tex.generateMipmaps = true;
+              tex.anisotropy = maxAnisotropy;
+              tex.colorSpace = THREE.SRGBColorSpace;
+              tex.needsUpdate = true;
+              textureCache.set(key, { tex, aspect });
+              if (gen === swapGen && sources[i]) {
+                sources[i].aspect = aspect;
+                sources[i].tex = tex;
+                measurePanel();
+                recomputeTotal();
+                if (!userInteracted) {
+                  scroll = centerForIndex(0);
+                  target = scroll;
+                }
+              }
+            },
+            undefined,
+            () => {
+              if (disposed) return;
+              const fallback = createFallbackSleeveTexture(item);
+              textureCache.set(key, { tex: fallback, aspect: 1 });
+              if (gen === swapGen && sources[i]) {
+                sources[i].aspect = 1;
+                sources[i].tex = fallback;
+                measurePanel();
+                recomputeTotal();
+              }
+            },
+          );
+        });
+      };
+
+      applyItems(currentItems);
+      swapItemsRef.current = applyItems;
 
       const dpr = renderer.getPixelRatio() || 1;
       const bufferW = () => Math.max(1, Math.round(W * dpr));
@@ -501,12 +614,23 @@ const LiquidGlassCarousel = ({
       const layout = () => {
         panelRects = [];
         centeredPanel = null;
+        if (!total || !totalWidth) return;
         let centeredDist = Infinity;
         const half = W * (0.5 + sideRoom);
-        pool.forEach((p, poolIdx) => {
+        const activePoolCount = repeats * total;
+        for (let poolIdx = 0; poolIdx < pool.length; poolIdx++) {
+          const p = pool[poolIdx];
+          if (poolIdx >= activePoolCount) {
+            p.mesh.visible = false;
+            continue;
+          }
           const rep = Math.floor(poolIdx / total);
-          const i = p.srcIndex;
+          const i = poolIdx % total;
           const src = sources[i];
+          if (!src) {
+            p.mesh.visible = false;
+            continue;
+          }
           let x = slotCenter(i) - scroll;
           x = ((x % totalWidth) + totalWidth) % totalWidth;
           x += (rep - Math.floor(repeats / 2)) * totalWidth;
@@ -514,16 +638,16 @@ const LiquidGlassCarousel = ({
           const centerX = x;
           if (Math.abs(centerX) > half + slotWidth(i)) {
             p.mesh.visible = false;
-            return;
+            continue;
           }
           const shrink = 1 - 0.25 * scrollEnergy;
           const h = panelH * shrink;
           const w = src.aspect * panelH * shrink;
-          if (src.tex && !p.bound) {
+          if (p.boundTex !== src.tex) {
             p.mat.map = src.tex;
-            p.mat.color.set(0xffffff);
+            p.mat.color.set(src.tex ? 0xffffff : 0x241219);
             p.mat.needsUpdate = true;
-            p.bound = true;
+            p.boundTex = src.tex;
           }
           p.mesh.visible = true;
           p.mesh.position.set(centerX, 0, 0);
@@ -543,7 +667,7 @@ const LiquidGlassCarousel = ({
             centeredDist = Math.abs(centerX);
             centeredPanel = { srcIndex: i, poolIdx };
           }
-        });
+        }
       };
 
       const el = mount;
@@ -763,6 +887,7 @@ const LiquidGlassCarousel = ({
 
       return () => {
         disposed = true;
+        swapItemsRef.current = () => {};
         cancelAnimationFrame(raf);
         resizeObserver.disconnect();
         viewObserver.disconnect();
@@ -781,7 +906,8 @@ const LiquidGlassCarousel = ({
         lensMat.dispose();
         panelGeometry.dispose();
         pool.forEach((p) => p.mat.dispose());
-        sources.forEach((s) => s.tex?.dispose());
+        textureCache.forEach((entry) => entry.tex.dispose());
+        textureCache.clear();
         setCanvasOn(false);
       };
     };
@@ -789,7 +915,17 @@ const LiquidGlassCarousel = ({
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => setup());
     return () => mm.revert();
-  }, [items, wheel, lensColor]);
+  }, [wheel, lensColor]);
+
+  useEffect(() => {
+    if (canvasOn) {
+      swapItemsRef.current(items);
+    } else {
+      activeRef.current = 0;
+      setActive(0);
+      fallbackRef.current?.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [items, canvasOn]);
 
   useEffect(() => {
     if (canvasOn || !items.length) return;
@@ -852,14 +988,15 @@ const LiquidGlassCarousel = ({
   }, [active, canvasOn]);
 
   const current = items[active] ?? items[0];
-  const isCurrentPlaying = isPlaying && activeTrackIndex === active;
+  const isCurrentPlaying =
+    isPlaying && activeTrackIndex === active && current?.source !== "spotify";
 
   return (
     <section
       ref={wrapperRef}
       aria-label={[titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "relative w-full overflow-x-clip border-b border-border bg-background py-[var(--section-space)] text-foreground",
+        "relative w-full overflow-x-clip border-b border-border bg-transparent py-[var(--section-space)] text-foreground",
         className,
       )}
     >
@@ -881,9 +1018,15 @@ const LiquidGlassCarousel = ({
         )}
       </div>
 
+      {filterSlot && (
+        <div className="relative mx-auto mt-[clamp(1.25rem,2.2vw,1.75rem)] flex w-[var(--container)] flex-wrap items-center gap-2">
+          {filterSlot}
+        </div>
+      )}
+
       <div
         ref={stageRef}
-        className="relative mt-[clamp(1.75rem,3vw,2.5rem)] h-[clamp(22rem,52svh,34rem)] w-full overflow-clip"
+        className="relative mt-[clamp(1.25rem,2.6vw,2rem)] h-[clamp(22rem,52svh,34rem)] w-full overflow-clip [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)]"
       >
         <canvas
           ref={canvasRef}
@@ -916,13 +1059,34 @@ const LiquidGlassCarousel = ({
               className="group flex-none snap-center text-left"
             >
               <div className="overflow-hidden rounded-[var(--radius-image)] border border-border bg-card">
-                <img
-                  src={item.image}
-                  alt={item.alt ?? item.title}
-                  crossOrigin="anonymous"
-                  draggable={false}
-                  className="block h-[clamp(14rem,32svh,20rem)] w-auto object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={item.alt ?? item.title}
+                    crossOrigin="anonymous"
+                    draggable={false}
+                    className="block h-[clamp(14rem,32svh,20rem)] w-auto object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div
+                    style={{
+                      background: `radial-gradient(circle at 28% 24%, ${item.accent ?? "#e12d45"}, #1a0a10 58%, #070305 100%)`,
+                    }}
+                    className="flex aspect-square h-[clamp(14rem,32svh,20rem)] w-auto flex-col items-center justify-center p-6 text-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  >
+                    <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/70">
+                      {item.source === "spotify" ? "Spotify Audio" : "Official Release"}
+                    </span>
+                    <span className="mt-2 font-[family-name:var(--font-heading)] text-lg font-semibold leading-tight text-white">
+                      {item.title}
+                    </span>
+                    {item.mood && (
+                      <span className="mt-2 text-[0.7rem] uppercase tracking-[0.12em] text-white/65">
+                        {item.mood}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
               <div className="mt-3">
                 <p className="text-[length:var(--text-body)] font-semibold leading-tight text-foreground">
@@ -942,11 +1106,25 @@ const LiquidGlassCarousel = ({
       {current && (
         <div className="relative mx-auto mt-[clamp(1.25rem,2.4vw,2rem)] flex w-[var(--container)] flex-col items-center gap-6 text-center">
           <div ref={captionRef} aria-live="polite" className="flex flex-col items-center gap-1.5">
-            {current.mood && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[length:var(--text-label)] font-semibold text-accent">
-                {current.mood}
-              </span>
-            )}
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {current.source && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/45 px-3 py-1 text-[length:var(--text-label)] font-semibold text-foreground backdrop-blur-md">
+                  <span
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      current.source === "spotify" ? "bg-[#1db954]" : "bg-accent",
+                    )}
+                    aria-hidden="true"
+                  />
+                  {current.source === "spotify" ? "Spotify Audio" : "YouTube Video"}
+                </span>
+              )}
+              {current.mood && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/80 px-3 py-1 text-[length:var(--text-label)] font-semibold text-accent backdrop-blur-md">
+                  {current.mood}
+                </span>
+              )}
+            </div>
             <h3 className="text-[length:calc(var(--text-h3)*0.9)] leading-[1.15] tracking-[var(--heading-tracking)] text-foreground">
               {current.title}
             </h3>
@@ -986,10 +1164,15 @@ const LiquidGlassCarousel = ({
                     <Pause className="size-4 fill-current" aria-hidden="true" />
                     Playing Now
                   </>
+                ) : current.source === "spotify" ? (
+                  <>
+                    <ExternalLink className="size-4" aria-hidden="true" />
+                    {current.playLabel ?? "Open in Spotify"}
+                  </>
                 ) : (
                   <>
                     <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
-                    Play Track
+                    {current.playLabel ?? "Play Video"}
                   </>
                 )}
               </button>
@@ -1024,11 +1207,17 @@ const LiquidGlassCarousel = ({
                 rel="noopener noreferrer"
                 className="btn-link text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
               >
-                Open on YouTube
+                {current.hrefLabel ?? (current.source === "spotify" ? "Open on Spotify" : "Open on YouTube")}
                 <ExternalLink className="size-3" aria-hidden="true" />
               </a>
             )}
           </div>
+        </div>
+      )}
+
+      {footerSlot && (
+        <div className="relative mx-auto mt-[clamp(2.5rem,4.5vw,3.5rem)] w-[var(--container)]">
+          {footerSlot}
         </div>
       )}
     </section>
