@@ -77,7 +77,7 @@ export default function HomePage() {
 
       <div id="home" data-section="hero">
         <HeroCardHand
-          availability="One artist. Unlimited reach."
+          availability="Our music travelled across 86 countries in 2026"
           titleQuiet="The world of"
           title={ARTIST.name}
           descriptionLead="Vocalist, musician and producer."
