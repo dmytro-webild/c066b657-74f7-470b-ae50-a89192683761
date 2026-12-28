@@ -311,17 +311,6 @@
   }
 }
 
-@keyframes anamorphicSweep {
-  0%, 100% {
-    transform: translate3d(-18%, 0, 0) scaleX(0.9);
-    opacity: 0.18;
-  }
-  50% {
-    transform: translate3d(18%, 0, 0) scaleX(1.15);
-    opacity: 0.46;
-  }
-}
-
 .cinema-orb {
   position: absolute;
   border-radius: 9999px;
@@ -363,51 +352,6 @@
   animation: cinemaDriftC 19s ease-in-out infinite;
 }
 
-.cinema-flare {
-  position: absolute;
-  left: -20vw;
-  width: 140vw;
-  height: 2px;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  will-change: transform, opacity;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, #38bdf8 26%, transparent) 22%,
-    color-mix(in srgb, var(--foreground) 72%, transparent) 50%,
-    color-mix(in srgb, var(--accent) 34%, transparent) 78%,
-    transparent 100%
-  );
-  filter: blur(1.5px);
-}
-
-.cinema-flare::after {
-  content: "";
-  position: absolute;
-  inset: -14px 12%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--primary) 16%, transparent) 40%,
-    color-mix(in srgb, var(--foreground) 22%, transparent) 50%,
-    color-mix(in srgb, #60a5fa 14%, transparent) 60%,
-    transparent 100%
-  );
-  filter: blur(14px);
-}
-
-.cinema-flare-top {
-  top: 26vh;
-  animation: anamorphicSweep 16s ease-in-out infinite;
-}
-
-.cinema-flare-mid {
-  top: 72vh;
-  opacity: 0.24;
-  animation: anamorphicSweep 23s ease-in-out infinite reverse;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .btn-primary,
   .btn-secondary,
@@ -415,8 +359,7 @@
   .kit-card {
     transition: none;
   }
-  .cinema-orb,
-  .cinema-flare {
+  .cinema-orb {
     animation: none;
   }
 }

@@ -169,9 +169,6 @@ export default function CinematicAtmosphere() {
       <div className="cinema-orb cinema-orb-b" />
       <div className="cinema-orb cinema-orb-c" />
 
-      <div className="cinema-flare cinema-flare-top" />
-      <div className="cinema-flare cinema-flare-mid" />
-
       <canvas
         ref={canvasRef}
         className="absolute inset-0 block size-full opacity-95 mix-blend-screen"
