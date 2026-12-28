@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { Play } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import PredictiveArcBackground from "@/components/backgrounds/PredictiveArcBackground";
 import SoundRing from "@/components/kit/SoundRing";
 import WeightShiftHeading from "@/components/showcase/WeightShiftHeading";
 import Media from "@/components/kit/Media";
@@ -35,7 +36,6 @@ const HeroCardHand = ({
   description,
   primaryButton,
   secondaryButton,
-  images,
   introDelay = 0,
   ariaLabel,
   className,
@@ -57,31 +57,16 @@ const HeroCardHand = ({
       ? [titleWords[0], titleWords.slice(1).join(" ")]
       : [title];
 
-  const backdropPortrait = images[0];
-
   return (
     <section
       data-intro-delay={introDelay}
       aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "relative flex min-h-[100svh] flex-col items-center justify-center overflow-x-clip border-b border-border bg-black/55 pb-[clamp(3.5rem,7vw,5.5rem)] pt-[clamp(6.25rem,9vw,8rem)] text-foreground",
+        "relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-x-clip border-b border-border bg-black/55 pb-[clamp(3.5rem,7vw,5.5rem)] pt-[clamp(6.25rem,9vw,8rem)] text-foreground",
         className,
       )}
     >
-      {backdropPortrait && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 overflow-hidden"
-        >
-          <Media
-            src={backdropPortrait.src}
-            alt=""
-            decoding="async"
-            className="size-full object-cover object-top opacity-[0.14] [mask-image:radial-gradient(ellipse_62%_64%_at_50%_46%,black_0%,transparent_76%)]"
-          />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_58%_at_50%_46%,transparent_0%,rgba(5,2,3,0.72)_68%,rgba(10,5,7,0.92)_100%)]" />
-        </div>
-      )}
+      <PredictiveArcBackground className="absolute" />
 
       <div className="relative mx-auto flex w-[var(--container)] flex-col items-center text-center">
         {availability && (
