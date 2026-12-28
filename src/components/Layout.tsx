@@ -21,7 +21,7 @@ export default function Layout() {
         <header data-webild-section="Header">
           <NavbarPillCollapse
             brand={ARTIST.name}
-            avatarSrc={ARTIST.heroPortrait}
+            avatarSrc="https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442543017-z44o7idt.jpg"
             navItems={[
               { name: "Home", href: "#home" },
               { name: "Catalogue", href: "#catalogue" },

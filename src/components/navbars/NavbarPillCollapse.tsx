@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { Ellipsis, X } from "lucide-react";
 import GlassSurface from "@/components/library/osmo/effects/GlassSurface";
+import Media from "@/components/kit/Media";
 
 type NavItem = { name: string; href: string };
 type Button = { text: string; href: string };
@@ -77,7 +78,7 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
                     <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[1.75rem] w-auto max-w-[9rem] object-contain" />
                   ) : (
                     <>
-                      {avatarSrc && <img src={avatarSrc} alt="" decoding="async" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-white/20" />}
+                      {avatarSrc && <Media src={avatarSrc} alt="" decoding="async" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-white/20" />}
                       <p className="truncate text-[length:var(--text-small)] font-semibold leading-[1.12] tracking-[-0.02em]">{brand}</p>
                     </>
                   )}

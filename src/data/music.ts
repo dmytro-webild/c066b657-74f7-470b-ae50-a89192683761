@@ -25,11 +25,11 @@ export const ARTIST = {
   heroPortrait:
     "https://horizons-cdn.hostinger.com/057faa22-ec06-4eec-95f5-3f59fc087d36/b603b24b343e3f2388d1f14e04dd5078.png",
   silhouettePhoto:
-    "https://horizons-cdn.hostinger.com/057faa22-ec06-4eec-95f5-3f59fc087d36/ae68e212d40ff54f4b27ac1b54d01af5.jpg",
+    "https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442543017-z44o7idt.jpg",
   yugaMark:
     "https://horizons-cdn.hostinger.com/057faa22-ec06-4eec-95f5-3f59fc087d36/3903ce49a33dbac5b05b37a9f062a465.png",
   cinematicVisual:
-    "https://images.unsplash.com/photo-1684136767763-4fe846c753e2?w=1344&h=768&fit=crop&q=80",
+    "https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442543017-z44o7idt.jpg",
   spotifyArtistUrl:
     "https://open.spotify.com/artist/239ly1nbPrejM38qzDZBgg",
   spotifyEmbedUrl:
@@ -447,7 +447,7 @@ export const YUGA_SERIES = [
     description:
       "Original devotional compositions blending ancient Sanskrit invocation with sweeping cinematic orchestration and ambient sound design.",
     imageSrc:
-      "https://images.unsplash.com/photo-1684136767763-4fe846c753e2?w=1344&h=768&fit=crop&q=80",
+      "https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442719180-qmuuz7n9.png",
     imageAlt: "Warm devotional light representing TYP Originals",
     links: [
       {
@@ -462,7 +462,7 @@ export const YUGA_SERIES = [
     description:
       "Timeless chants and epic retellings from the Mahabharata and Ramayan reimagined with modern textures and soulful vocals.",
     imageSrc:
-      "https://horizons-cdn.hostinger.com/057faa22-ec06-4eec-95f5-3f59fc087d36/ae68e212d40ff54f4b27ac1b54d01af5.jpg",
+      "https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442677369-uy51ak40.jpg",
     imageAlt: "Tusharr Medade red-lit vocal silhouette for TYP Reimagined",
     links: [
       {
@@ -477,7 +477,7 @@ export const YUGA_SERIES = [
     description:
       "Deep meditative mantras and powerful Sanskrit stotrams crafted for prayer, yoga, stillness, and inner resonance.",
     imageSrc:
-      "https://horizons-cdn.hostinger.com/057faa22-ec06-4eec-95f5-3f59fc087d36/b603b24b343e3f2388d1f14e04dd5078.png",
+      "https://storage.googleapis.com/webild/users/user_3NXkwdrgq0kHwQnTwBFQvWcoSg4/uploaded-1798442648703-s2291lru.jpg",
     imageAlt: "Tusharr Medade portrait representing Mantram & Stotram",
     links: [
       {
