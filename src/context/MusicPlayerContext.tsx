@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { TRACKS } from "@/data/music";
+import { TRACKS, type Track } from "@/data/music";
 import {
   MusicPlayerContext,
   type MusicPlayerContextValue,
   type PlayerMode,
 } from "@/context/musicPlayerState";
+
+const canAutoPlayYouTube = (track: Track | undefined) =>
+  track?.source === "youtube" && Boolean(track.youtubeId);
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -12,40 +15,63 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [playerMode, setPlayerMode] = useState<PlayerMode>("youtube");
+  const [playerMode, setPlayerModeState] = useState<PlayerMode>("youtube");
 
-  const playTrack = useCallback((index: number) => {
+  const selectTrack = useCallback((index: number) => {
     const safeIndex = ((index % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    const target = TRACKS[safeIndex];
+    const mode: PlayerMode = target?.source === "spotify" ? "spotify" : "youtube";
     setCurrentIndex(safeIndex);
-    setPlayerMode("youtube");
+    setPlayerModeState(mode);
     setIsOpen(true);
     setIsMinimized(false);
-    setIsPlaying(true);
+    setIsPlaying(mode === "youtube" && canAutoPlayYouTube(target));
   }, []);
 
+  const playTrack = useCallback(
+    (index: number) => {
+      selectTrack(index);
+    },
+    [selectTrack],
+  );
+
   const togglePlay = useCallback(() => {
+    const target = TRACKS[currentIndex];
     if (!isOpen) {
+      const mode: PlayerMode = target?.source === "spotify" ? "spotify" : "youtube";
+      setPlayerModeState(mode);
       setIsOpen(true);
       setIsMinimized(false);
-      setIsPlaying(true);
+      setIsPlaying(mode === "youtube" && canAutoPlayYouTube(target));
+      return;
+    }
+    if (playerMode === "spotify" || !target?.youtubeId) {
+      setIsPlaying(false);
       return;
     }
     setIsPlaying((prev) => !prev);
-  }, [isOpen]);
+  }, [isOpen, currentIndex, playerMode]);
 
   const next = useCallback(() => {
-    setCurrentIndex((prev) => (prev + 1) % TRACKS.length);
-    setPlayerMode("youtube");
-    setIsOpen(true);
-    setIsPlaying(true);
-  }, []);
+    selectTrack(currentIndex + 1);
+  }, [currentIndex, selectTrack]);
 
   const prev = useCallback(() => {
-    setCurrentIndex((prev) => (prev - 1 + TRACKS.length) % TRACKS.length);
-    setPlayerMode("youtube");
-    setIsOpen(true);
-    setIsPlaying(true);
-  }, []);
+    selectTrack(currentIndex - 1);
+  }, [currentIndex, selectTrack]);
+
+  const setPlayerMode = useCallback(
+    (mode: PlayerMode) => {
+      const target = TRACKS[currentIndex];
+      setPlayerModeState(mode);
+      if (mode === "spotify" || !target?.youtubeId) {
+        setIsPlaying(false);
+      } else {
+        setIsPlaying(true);
+      }
+    },
+    [currentIndex],
+  );
 
   const toggleMute = useCallback(() => {
     setIsMuted((m) => !m);
@@ -66,12 +92,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     setIsMinimized((prev) => !prev);
   }, []);
 
+  const currentTrack = TRACKS[currentIndex] ?? TRACKS[0];
+  const effectiveIsPlaying =
+    isPlaying && playerMode === "youtube" && Boolean(currentTrack.youtubeId);
+
   const value = useMemo<MusicPlayerContextValue>(
     () => ({
       tracks: TRACKS,
       currentIndex,
-      currentTrack: TRACKS[currentIndex] ?? TRACKS[0],
-      isPlaying,
+      currentTrack,
+      isPlaying: effectiveIsPlaying,
       isOpen,
       isMinimized,
       isMuted,
@@ -88,7 +118,8 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }),
     [
       currentIndex,
-      isPlaying,
+      currentTrack,
+      effectiveIsPlaying,
       isOpen,
       isMinimized,
       isMuted,
@@ -98,6 +129,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
       next,
       prev,
       toggleMute,
+      setPlayerMode,
       openPlayer,
       closePlayer,
       toggleMinimized,
