@@ -39,7 +39,7 @@ interface LiquidGlassCarouselProps {
 }
 
 const getFallbackBackground = (accent?: string) =>
-  `radial-gradient(circle at 28% 24%, ${accent ?? "#d9414a"}, #241029 58%, #07050b 100%)`;
+  `radial-gradient(circle at 28% 24%, ${accent ?? "#fa243c"}, #260a14 58%, #0b0b0d 100%)`;
 
 const getMetrics = (width: number) => {
   if (width < 520) {
@@ -469,13 +469,13 @@ const LiquidGlassCarousel = ({
         className,
       )}
     >
-      {/* Atmospheric crimson-sunset-plum stage backlight behind center cover */}
+      {/* Atmospheric Apple Music red-pink-berry stage backlight behind center cover */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-[39%] h-[24rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(243,139,84,0.28) 0%, rgba(217,47,82,0.26) 38%, rgba(127,76,153,0.22) 66%, transparent 82%)",
+            "radial-gradient(circle, rgba(255,55,95,0.28) 0%, rgba(250,36,60,0.26) 38%, rgba(184,35,90,0.2) 66%, transparent 82%)",
         }}
       />
 
@@ -524,7 +524,7 @@ const LiquidGlassCarousel = ({
             className="size-full"
             style={{
               background:
-                "linear-gradient(90deg, transparent 0%, rgba(127,76,153,0.4) 20%, rgba(243,139,84,0.55) 50%, rgba(217,47,82,0.45) 80%, transparent 100%)",
+                "linear-gradient(90deg, transparent 0%, rgba(184,35,90,0.4) 20%, rgba(255,55,95,0.58) 50%, rgba(250,36,60,0.45) 80%, transparent 100%)",
             }}
           />
         </div>
@@ -539,7 +539,7 @@ const LiquidGlassCarousel = ({
             className="size-full"
             style={{
               background:
-                "radial-gradient(ellipse 65% 100% at 50% 0%, rgba(217,47,82,0.22) 0%, rgba(127,76,153,0.12) 45%, transparent 78%)",
+                "radial-gradient(ellipse 65% 100% at 50% 0%, rgba(250,36,60,0.22) 0%, rgba(184,35,90,0.12) 45%, transparent 78%)",
             }}
           />
         </div>
@@ -577,7 +577,7 @@ const LiquidGlassCarousel = ({
                 {/* Crisp square album cover — zero haze or grey veil */}
                 <div
                   style={{ width: `${cardSize}px`, height: `${cardSize}px` }}
-                  className="relative overflow-hidden rounded-[calc(var(--radius-image)*0.85)] border border-[rgba(255,224,206,0.2)] bg-card shadow-[0_20px_50px_-14px_rgba(0,0,0,0.92)] transition-[border-color,box-shadow] duration-300 group-data-[centered=true]:border-[rgba(255,236,224,0.5)] group-data-[centered=true]:shadow-[0_32px_76px_-18px_rgba(0,0,0,0.95),0_0_46px_-12px_color-mix(in_srgb,var(--accent)_45%,transparent),0_0_0_1px_rgba(255,244,236,0.3)]"
+                  className="relative overflow-hidden rounded-[calc(var(--radius-image)*0.85)] border border-[rgba(255,255,255,0.18)] bg-card shadow-[0_20px_50px_-14px_rgba(0,0,0,0.92)] transition-[border-color,box-shadow] duration-300 group-data-[centered=true]:border-[rgba(255,255,255,0.46)] group-data-[centered=true]:shadow-[0_32px_76px_-18px_rgba(0,0,0,0.95),0_0_46px_-12px_color-mix(in_srgb,var(--accent)_45%,transparent),0_0_0_1px_rgba(255,255,255,0.28)]"
                 >
                   {!showFallback ? (
                     <img

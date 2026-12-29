@@ -17,11 +17,11 @@ type StarParticle = {
 };
 
 const PALETTE: Record<StarParticle["hue"], string> = {
-  cyan: "243, 139, 84",
-  violet: "138, 86, 162",
-  rose: "217, 47, 82",
-  warm: "255, 208, 176",
-  ice: "252, 240, 234",
+  cyan: "255, 55, 95",
+  violet: "184, 35, 90",
+  rose: "250, 36, 60",
+  warm: "255, 100, 130",
+  ice: "255, 245, 247",
 };
 
 const HUES: StarParticle["hue"][] = ["ice", "rose", "cyan", "violet", "warm", "rose"];
@@ -232,9 +232,9 @@ export default function CinematicAtmosphere() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[radial-gradient(ellipse_at_24%_48%,#330c18_0%,#120a1c_40%,#07050b_74%,#030206_100%)]"
+      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[radial-gradient(ellipse_at_24%_48%,#2b0610_0%,#12080c_40%,#0b0b0d_74%,#000000_100%)]"
     >
-      {/* Deep crimson, sunset & plum nebula blooms */}
+      {/* Deep Apple Music crimson, system pink & berry nebula blooms */}
       <div className="cinema-orb cinema-orb-a" />
       <div className="cinema-orb cinema-orb-b" />
       <div className="cinema-orb cinema-orb-c" />
@@ -247,13 +247,13 @@ export default function CinematicAtmosphere() {
       <div className="cinema-flare-streak cinema-flare-top" />
       <div className="cinema-flare-streak cinema-flare-mid" />
 
-      {/* Optical bokeh rings inspired by the uploaded portrait */}
+      {/* Optical bokeh rings */}
       <div
         className="cinema-lens-ring right-[8vw] top-[10vh] size-[18rem] sm:size-[24rem]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,222,204,0.16) 0%, rgba(217,47,82,0.16) 30%, rgba(127,76,153,0.14) 56%, transparent 74%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,212,196,0.22), 0 0 80px rgba(217,47,82,0.18)",
+            "radial-gradient(circle, rgba(255,245,247,0.14) 0%, rgba(250,36,60,0.16) 30%, rgba(184,35,90,0.13) 56%, transparent 74%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,212,222,0.22), 0 0 80px rgba(250,36,60,0.18)",
         }}
       />
       <div
@@ -261,8 +261,8 @@ export default function CinematicAtmosphere() {
         style={{
           animationDelay: "-7s",
           background:
-            "radial-gradient(circle, rgba(217,47,82,0.22) 0%, rgba(243,139,84,0.14) 40%, rgba(127,76,153,0.08) 64%, transparent 78%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,198,184,0.2)",
+            "radial-gradient(circle, rgba(250,36,60,0.2) 0%, rgba(255,55,95,0.14) 40%, rgba(184,35,90,0.08) 64%, transparent 78%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,204,216,0.2)",
         }}
       />
       <div
@@ -270,8 +270,8 @@ export default function CinematicAtmosphere() {
         style={{
           animationDelay: "-3.5s",
           background:
-            "radial-gradient(circle, rgba(127,76,153,0.24) 0%, rgba(34,29,66,0.18) 50%, transparent 76%)",
-          boxShadow: "inset 0 0 0 1px rgba(196,156,216,0.22)",
+            "radial-gradient(circle, rgba(184,35,90,0.22) 0%, rgba(28,28,30,0.2) 50%, transparent 76%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,196,214,0.2)",
         }}
       />
 
@@ -282,7 +282,7 @@ export default function CinematicAtmosphere() {
         style={{
           transform: "translate3d(28vw, 8vh, 0)",
           background:
-            "radial-gradient(circle, rgba(243,139,84,0.2) 0%, rgba(217,47,82,0.15) 34%, rgba(127,76,153,0.09) 56%, transparent 74%)",
+            "radial-gradient(circle, rgba(255,55,95,0.18) 0%, rgba(250,36,60,0.14) 34%, rgba(184,35,90,0.08) 56%, transparent 74%)",
         }}
       />
 
@@ -291,7 +291,7 @@ export default function CinematicAtmosphere() {
         className="absolute inset-0 opacity-[0.14]"
         style={{
           backgroundImage:
-            "linear-gradient(125deg, transparent 0%, rgba(255,232,216,0.24) 28%, transparent 44%, rgba(217,47,82,0.22) 66%, rgba(127,76,153,0.16) 80%, transparent 94%)",
+            "linear-gradient(125deg, transparent 0%, rgba(255,255,255,0.22) 28%, transparent 44%, rgba(250,36,60,0.22) 66%, rgba(184,35,90,0.15) 80%, transparent 94%)",
         }}
       />
 
