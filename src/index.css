@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Familjen+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Familjen+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "./styles/animations.css";
 @import "./styles/masks.css";
@@ -75,8 +75,8 @@
 
   --heading-quiet: color-mix(in srgb, var(--foreground) 58%, transparent);
 
-  --font-heading: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
   --heading-weight: 500;
   --heading-tracking: -0.03em;
   --heading-leading: 0.95;
@@ -166,7 +166,7 @@
     margin: 0;
     background-color: var(--background);
     color: var(--foreground);
-    font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
     font-weight: 500;
     letter-spacing: -0.02em;
     min-height: 100vh;
@@ -174,7 +174,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
     font-weight: var(--heading-weight);
     letter-spacing: var(--heading-tracking);
     line-height: var(--heading-leading);
