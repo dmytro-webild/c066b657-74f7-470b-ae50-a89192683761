@@ -53,15 +53,15 @@ export default function YugaProjectSection({
         className="pointer-events-none absolute right-[-10%] top-[6%] h-[30rem] w-[32rem] rounded-full opacity-55 mix-blend-screen blur-[105px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(243,139,84,0.28) 0%, rgba(127,76,153,0.24) 48%, transparent 74%)",
+            "radial-gradient(circle, rgba(255,42,77,0.32) 0%, rgba(255,92,158,0.26) 48%, transparent 74%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[2%] left-[-8%] h-[22rem] w-[26rem] rounded-full opacity-45 mix-blend-screen blur-[100px]"
+        className="pointer-events-none absolute bottom-[2%] left-[-8%] h-[22rem] w-[26rem] rounded-full opacity-48 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(217,47,82,0.3) 0%, rgba(255,208,176,0.14) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(184,15,46,0.34) 0%, rgba(255,214,229,0.18) 52%, transparent 76%)",
         }}
       />
       <div
