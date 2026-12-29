@@ -343,12 +343,6 @@ export default function HomePage() {
               href: "#contact-booking-card",
             },
             {
-              title: "Booking & Live",
-              description: "Performances, curated sets, and appearances.",
-              icon: "Music",
-              href: "#contact-booking-card",
-            },
-            {
               title: "Press & Media",
               description: "Interviews, features, editorial coverage, and EPK enquiries.",
               icon: "Newspaper",
