@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Familjen+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@200..900&family=Inter:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @import "./styles/animations.css";
 @import "./styles/masks.css";
@@ -9,15 +9,15 @@
 
 /* webild:theme-ai */
 :root {
-  --primary-cta: #f7f1ef;
-  --primary-cta-text: #140f0e;
-  --secondary-cta: #28201e;
-  --secondary-cta-text: #f7f1ef;
-  --background-accent: #f25f5c;
+  --primary-cta: #000000;
+  --primary-cta-text: #ffffff;
+  --secondary-cta: #f0f0f0;
+  --secondary-cta-text: #000000;
+  --background-accent: #21b30b;
 
-  --background: #140f0e;
-  --foreground: #f7f1ef;
-  --card: #1e1715;
+  --background: #fafafa;
+  --foreground: #000000;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
   --popover: #ffffff;
   --popover-foreground: var(--foreground);
@@ -25,15 +25,15 @@
   --primary-foreground: var(--primary-cta-text);
   --secondary: var(--secondary-cta);
   --secondary-foreground: var(--secondary-cta-text);
-  --muted: #28201e;
-  --muted-foreground: #ada3a0;
+  --muted: #f0f0f0;
+  --muted-foreground: #545454;
   --accent: var(--background-accent);
   --accent-foreground: #000000;
   --deep: #000000;
   --deep-foreground: #ffffff;
   --destructive: #d92d20;
   --destructive-foreground: #ffffff;
-  --border: #342a28;
+  --border: #dedede;
   --input: #dedede;
   --ring: var(--background-accent);
 
@@ -75,8 +75,8 @@
 
   --heading-quiet: color-mix(in srgb, var(--foreground) 58%, transparent);
 
-  --font-heading: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-  --font-body: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Geist", "Helvetica Neue", Arial, sans-serif;
   --heading-weight: 500;
   --heading-tracking: -0.03em;
   --heading-leading: 0.95;
@@ -166,7 +166,7 @@
     margin: 0;
     background-color: var(--background);
     color: var(--foreground);
-    font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
     font-weight: 500;
     letter-spacing: -0.02em;
     min-height: 100vh;
@@ -174,7 +174,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+    font-family: "Geist", "Helvetica Neue", Arial, sans-serif;
     font-weight: var(--heading-weight);
     letter-spacing: var(--heading-tracking);
     line-height: var(--heading-leading);
