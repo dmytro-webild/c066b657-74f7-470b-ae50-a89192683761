@@ -49,7 +49,7 @@ const LaunchfolioLoader = ({ name, role = "Portfolio" }: LaunchfolioLoaderProps)
         initial={{ opacity: 1 }}
         animate={{ opacity: 0 }}
         transition={{ duration: 0.5, ease: "linear", delay: 1.1 }}
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#2a0b17_0%,#0c0714_55%,#030206_100%)]"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#3a0817_0%,#14040a_55%,#040103_100%)]"
       >
         <div className={`${RAILS} border-x border-[var(--glass-border)] opacity-45`} />
       </motion.div>

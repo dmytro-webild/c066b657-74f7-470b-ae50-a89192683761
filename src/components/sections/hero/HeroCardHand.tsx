@@ -129,17 +129,17 @@ const HeroCardHand = ({
           !reduce && "sticky top-0",
         )}
       >
-        {/* Expanding sunset-crimson-plum nebula bloom */}
+        {/* Expanding red-crimson-pink nebula bloom */}
         <motion.div
           aria-hidden="true"
           style={reduce ? undefined : { scale: bloomScale, opacity: bloomOpacity }}
-          className="pointer-events-none absolute left-1/2 top-[48%] h-[34rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 mix-blend-screen blur-[110px] will-change-transform"
+          className="pointer-events-none absolute left-1/2 top-[48%] h-[34rem] w-[52rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-65 mix-blend-screen blur-[110px] will-change-transform"
         >
           <div
             className="size-full rounded-full"
             style={{
               background:
-                "radial-gradient(circle, rgba(243,139,84,0.34) 0%, rgba(217,47,82,0.3) 38%, rgba(127,76,153,0.24) 66%, transparent 82%)",
+                "radial-gradient(circle, rgba(255,42,77,0.38) 0%, rgba(184,15,46,0.32) 38%, rgba(255,92,158,0.28) 66%, transparent 82%)",
             }}
           />
         </motion.div>
@@ -152,15 +152,15 @@ const HeroCardHand = ({
           >
             <motion.div
               style={{ scale: orbit1Scale, opacity: orbit1Opacity }}
-              className="absolute aspect-square w-[min(76vw,34rem)] rounded-full border border-[rgba(255,222,204,0.26)] shadow-[inset_0_0_24px_rgba(243,139,84,0.16),0_0_32px_rgba(217,47,82,0.14)] will-change-transform"
+              className="absolute aspect-square w-[min(76vw,34rem)] rounded-full border border-[rgba(255,196,220,0.28)] shadow-[inset_0_0_24px_rgba(255,42,77,0.18),0_0_34px_rgba(184,15,46,0.18)] will-change-transform"
             />
             <motion.div
               style={{ scale: orbit2Scale, opacity: orbit2Opacity }}
-              className="absolute aspect-square w-[min(62vw,28rem)] rounded-full border border-[rgba(243,139,84,0.34)] shadow-[inset_0_0_36px_rgba(217,47,82,0.2),0_0_48px_rgba(127,76,153,0.2)] will-change-transform"
+              className="absolute aspect-square w-[min(62vw,28rem)] rounded-full border border-[rgba(255,92,158,0.36)] shadow-[inset_0_0_36px_rgba(184,15,46,0.24),0_0_50px_rgba(255,92,158,0.22)] will-change-transform"
             />
             <motion.div
               style={{ scale: orbit3Scale, opacity: orbit3Opacity }}
-              className="absolute aspect-square w-[min(46vw,21rem)] rounded-full border border-[rgba(255,238,228,0.42)] shadow-[inset_0_0_28px_rgba(243,139,84,0.24),0_0_64px_rgba(217,47,82,0.24)] will-change-transform"
+              className="absolute aspect-square w-[min(46vw,21rem)] rounded-full border border-[rgba(255,224,238,0.44)] shadow-[inset_0_0_28px_rgba(255,42,77,0.26),0_0_66px_rgba(255,92,158,0.26)] will-change-transform"
             />
           </div>
         )}
@@ -224,7 +224,7 @@ const HeroCardHand = ({
                 className="size-full rounded-full"
                 style={{
                   background:
-                    "linear-gradient(90deg, transparent 0%, rgba(217,47,82,0.5) 34%, rgba(255,232,216,0.72) 50%, rgba(127,76,153,0.48) 66%, transparent 100%)",
+                    "linear-gradient(90deg, transparent 0%, rgba(184,15,46,0.54) 34%, rgba(255,224,238,0.78) 50%, rgba(255,92,158,0.54) 66%, transparent 100%)",
                 }}
               />
             </motion.div>
@@ -245,10 +245,10 @@ const HeroCardHand = ({
             >
               {/* Outer liquid glass halo */}
               <div
-                className="pointer-events-none absolute inset-[12%] rounded-full border border-[rgba(255,224,206,0.22)] shadow-[inset_0_1.5px_2px_rgba(255,242,232,0.38),inset_0_-2px_6px_rgba(243,139,84,0.26),0_0_96px_-10px_rgba(217,47,82,0.28)]"
+                className="pointer-events-none absolute inset-[12%] rounded-full border border-[rgba(255,198,222,0.24)] shadow-[inset_0_1.5px_2px_rgba(255,232,242,0.4),inset_0_-2px_6px_rgba(255,42,77,0.3),0_0_96px_-10px_rgba(184,15,46,0.34)]"
                 style={{
                   background:
-                    "radial-gradient(circle at 30% 22%, rgba(255,236,222,0.12) 0%, rgba(243,139,84,0.04) 34%, rgba(16,8,24,0.52) 72%, rgba(7,5,11,0.24) 100%)",
+                    "radial-gradient(circle at 30% 22%, rgba(255,228,240,0.13) 0%, rgba(255,42,77,0.06) 34%, rgba(28,6,14,0.54) 72%, rgba(10,3,6,0.26) 100%)",
                   backdropFilter: "blur(12px) saturate(165%)",
                   WebkitBackdropFilter: "blur(12px) saturate(165%)",
                 }}
@@ -263,15 +263,15 @@ const HeroCardHand = ({
             <motion.div
               aria-hidden="true"
               style={reduce ? undefined : { scale: coreScale, opacity: coreOpacity }}
-              className="pointer-events-none absolute inset-[21%] rounded-full border border-[rgba(255,228,214,0.28)] will-change-transform"
+              className="pointer-events-none absolute inset-[21%] rounded-full border border-[rgba(255,204,224,0.3)] will-change-transform"
             >
               <div
                 className="size-full rounded-full"
                 style={{
                   background:
-                    "radial-gradient(circle at 30% 18%, rgba(255,238,224,0.16) 0%, rgba(243,139,84,0.08) 28%, rgba(217,47,82,0.05) 48%, rgba(10,6,18,0.78) 78%, rgba(7,5,11,0.9) 100%)",
+                    "radial-gradient(circle at 30% 18%, rgba(255,228,240,0.18) 0%, rgba(255,92,158,0.09) 28%, rgba(184,15,46,0.07) 48%, rgba(18,4,9,0.8) 78%, rgba(10,3,6,0.92) 100%)",
                   boxShadow:
-                    "inset 0 2px 3px rgba(255,246,238,0.48), inset 0 -18px 42px rgba(217,47,82,0.14), inset 0 0 36px rgba(127,76,153,0.16), 0 0 70px rgba(217,47,82,0.2)",
+                    "inset 0 2px 3px rgba(255,238,246,0.5), inset 0 -18px 42px rgba(184,15,46,0.18), inset 0 0 36px rgba(255,92,158,0.2), 0 0 72px rgba(230,25,60,0.26)",
                 }}
               />
             </motion.div>

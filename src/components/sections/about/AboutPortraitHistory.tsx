@@ -60,7 +60,7 @@ const AboutPortraitHistory = ({
         className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-45 mix-blend-screen blur-[110px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(127,76,153,0.34) 0%, rgba(217,47,82,0.22) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(255,92,158,0.34) 0%, rgba(184,15,46,0.26) 52%, transparent 76%)",
         }}
       />
       <div
