@@ -97,6 +97,7 @@ export default function HomePage() {
               alt: "Tusharr Medade portrait",
             },
           ]}
+          isPlaying={isPlaying}
           introDelay={1.15}
         />
       </div>
