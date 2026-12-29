@@ -12,19 +12,15 @@ type StarParticle = {
   twinklePhase: number;
   twinkleSpeed: number;
   depth: number;
-  hue: "cyan" | "violet" | "rose" | "warm" | "ice";
-  kind: "star" | "flare" | "bokeh";
+  tint: "white" | "ice" | "rose";
+  cross: boolean;
 };
 
-const PALETTE: Record<StarParticle["hue"], string> = {
-  cyan: "255, 55, 95",
-  violet: "184, 35, 90",
-  rose: "250, 36, 60",
-  warm: "255, 100, 130",
-  ice: "255, 245, 247",
+const TINT_RGB: Record<StarParticle["tint"], string> = {
+  white: "255, 255, 255",
+  ice: "226, 232, 248",
+  rose: "255, 168, 190",
 };
-
-const HUES: StarParticle["hue"][] = ["ice", "rose", "cyan", "violet", "warm", "rose"];
 
 export default function CinematicAtmosphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -45,47 +41,44 @@ export default function CinematicAtmosphere() {
     let smoothScroll = scrollY;
     let raf = 0;
 
-    let targetX = width * 0.62;
-    let targetY = height * 0.24;
+    let targetX = width * 0.5;
+    let targetY = height * 0.4;
     let currentX = targetX;
     let currentY = targetY;
 
-    const count = Math.min(115, Math.max(52, Math.floor((width * height) / 14500)));
-    const particles: StarParticle[] = Array.from({ length: count }, (_, i) => {
-      const kind: StarParticle["kind"] =
-        i % 13 === 0 ? "flare" : i % 7 === 0 ? "bokeh" : "star";
-      const depth = 0.18 + (((i * 37) % 100) / 100) * 0.82;
-      const hue = HUES[i % HUES.length];
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r:
-          kind === "flare"
-            ? 1.6 + Math.random() * 1.4
-            : kind === "bokeh"
-              ? 8 + depth * 22
-              : 0.55 + depth * 1.35,
-        vy:
-          kind === "bokeh"
-            ? -(4 + depth * 8)
-            : -(1.2 + depth * 3.8),
-        vx: (Math.random() - 0.5) * (kind === "bokeh" ? 5 : 2.2) * depth,
-        alpha:
-          kind === "flare"
-            ? 0.68 + Math.random() * 0.28
-            : kind === "bokeh"
-              ? 0.032 + depth * 0.055
-              : 0.26 + depth * 0.62,
-        twinklePhase: Math.random() * Math.PI * 2,
-        twinkleSpeed:
-          kind === "flare"
-            ? 1.6 + Math.random() * 1.4
-            : 0.8 + Math.random() * 1.8,
-        depth,
-        hue,
-        kind,
-      };
-    });
+    let particles: StarParticle[] = [];
+
+    const seedStars = () => {
+      const count = Math.min(280, Math.max(110, Math.floor((width * height) / 6200)));
+      particles = Array.from({ length: count }, (_, i) => {
+        const rand = (seed: number) => {
+          const x = Math.sin((i + 1) * seed) * 10000;
+          return x - Math.floor(x);
+        };
+        const t = rand(12.9898);
+        const cross = i % 23 === 0;
+        const depth = 0.14 + rand(37.2) * 0.86;
+        return {
+          x: rand(78.233) * width,
+          y: rand(45.164) * height,
+          r: cross
+            ? 1.25 + rand(9.1) * 0.85
+            : 0.42 + Math.pow(rand(31.7), 2.3) * 1.48,
+          vy: -(0.35 + depth * 1.15),
+          vx: (rand(17.4) - 0.5) * 0.65 * depth,
+          alpha: cross
+            ? 0.62 + rand(5.3) * 0.34
+            : 0.22 + rand(19.3) * 0.64,
+          twinklePhase: rand(63.7) * Math.PI * 2,
+          twinkleSpeed: cross
+            ? 1.1 + rand(23.1) * 1.6
+            : 0.65 + rand(23.1) * 1.85,
+          depth,
+          tint: t > 0.78 ? "rose" : t > 0.42 ? "ice" : "white",
+          cross,
+        };
+      });
+    };
 
     const resize = () => {
       width = window.innerWidth;
@@ -94,6 +87,7 @@ export default function CinematicAtmosphere() {
       canvas.width = Math.max(1, Math.round(width * dpr));
       canvas.height = Math.max(1, Math.round(height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      seedStars();
     };
 
     resize();
@@ -113,85 +107,60 @@ export default function CinematicAtmosphere() {
       smoothScroll += (scrollY - smoothScroll) * (reduce ? 1 : Math.min(1, dt * 6));
 
       if (!reduce && isFinePointer && pointerGlowRef.current) {
-        currentX += (targetX - currentX) * Math.min(1, dt * 5.2);
-        currentY += (targetY - currentY) * Math.min(1, dt * 5.2);
-        pointerGlowRef.current.style.transform = `translate3d(${(currentX - 320).toFixed(1)}px, ${(currentY - 320).toFixed(1)}px, 0)`;
+        currentX += (targetX - currentX) * Math.min(1, dt * 4.5);
+        currentY += (targetY - currentY) * Math.min(1, dt * 4.5);
+        pointerGlowRef.current.style.transform = `translate3d(${(currentX - 280).toFixed(1)}px, ${(currentY - 280).toFixed(1)}px, 0)`;
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      for (const p of particles) {
+      const pad = 40;
+      const spanY = height + pad * 2;
+      const spanX = width + pad * 2;
+
+      for (let i = 0; i < particles.length; i += 1) {
+        const p = particles[i];
         if (!reduce) {
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          if (p.y < -50) {
-            p.y = height + 50;
+          if (p.y < -pad) {
+            p.y = height + pad;
             p.x = Math.random() * width;
           }
-          if (p.x < -50) p.x = width + 50;
-          if (p.x > width + 50) p.x = -50;
+          if (p.x < -pad) p.x += spanX;
+          if (p.x > width + pad) p.x -= spanX;
         }
 
         const parallaxY =
-          (((p.y - smoothScroll * p.depth * 0.22) % (height + 100)) + (height + 100)) %
-            (height + 100) -
-          50;
+          ((((p.y - smoothScroll * p.depth * 0.14) % spanY) + spanY) % spanY) - pad;
         const pulse = reduce
           ? 0.85
-          : 0.52 + 0.48 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
+          : 0.45 + 0.55 * Math.sin(t * p.twinkleSpeed + p.twinklePhase);
         const alpha = p.alpha * pulse;
-        const rgb = PALETTE[p.hue];
+        const rgb = TINT_RGB[p.tint];
 
-        if (p.kind === "flare") {
-          const halo = ctx.createRadialGradient(p.x, parallaxY, 0, p.x, parallaxY, p.r * 9);
+        if (p.cross) {
+          const halo = ctx.createRadialGradient(p.x, parallaxY, 0, p.x, parallaxY, p.r * 6.5);
           halo.addColorStop(0, `rgba(255, 255, 255, ${Math.min(1, alpha)})`);
-          halo.addColorStop(0.18, `rgba(${rgb}, ${alpha * 0.72})`);
-          halo.addColorStop(0.55, `rgba(${rgb}, ${alpha * 0.12})`);
+          halo.addColorStop(0.28, `rgba(${rgb}, ${alpha * 0.42})`);
+          halo.addColorStop(0.65, `rgba(184, 24, 58, ${alpha * 0.12})`);
           halo.addColorStop(1, `rgba(${rgb}, 0)`);
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(p.x, parallaxY, p.r * 9, 0, Math.PI * 2);
+          ctx.arc(p.x, parallaxY, p.r * 6.5, 0, Math.PI * 2);
           ctx.fill();
 
-          const horizLen = p.r * (16 + pulse * 14);
-          const hStreak = ctx.createLinearGradient(
-            p.x - horizLen,
-            parallaxY,
-            p.x + horizLen,
-            parallaxY,
-          );
-          hStreak.addColorStop(0, `rgba(${rgb}, 0)`);
-          hStreak.addColorStop(0.42, `rgba(${rgb}, ${alpha * 0.42})`);
-          hStreak.addColorStop(0.5, `rgba(255, 255, 255, ${Math.min(1, alpha * 0.92)})`);
-          hStreak.addColorStop(0.58, `rgba(${rgb}, ${alpha * 0.42})`);
-          hStreak.addColorStop(1, `rgba(${rgb}, 0)`);
-          ctx.fillStyle = hStreak;
-          ctx.fillRect(p.x - horizLen, parallaxY - 0.7, horizLen * 2, 1.4);
-
-          const vertLen = p.r * (7 + pulse * 5);
-          const vStreak = ctx.createLinearGradient(
-            p.x,
-            parallaxY - vertLen,
-            p.x,
-            parallaxY + vertLen,
-          );
-          vStreak.addColorStop(0, `rgba(${rgb}, 0)`);
-          vStreak.addColorStop(0.5, `rgba(255, 255, 255, ${alpha * 0.65})`);
-          vStreak.addColorStop(1, `rgba(${rgb}, 0)`);
-          ctx.fillStyle = vStreak;
-          ctx.fillRect(p.x - 0.6, parallaxY - vertLen, 1.2, vertLen * 2);
-        } else if (p.kind === "bokeh") {
-          const bokeh = ctx.createRadialGradient(p.x, parallaxY, p.r * 0.15, p.x, parallaxY, p.r);
-          bokeh.addColorStop(0, `rgba(${rgb}, ${alpha * 0.28})`);
-          bokeh.addColorStop(0.7, `rgba(${rgb}, ${alpha * 0.2})`);
-          bokeh.addColorStop(0.9, `rgba(255, 255, 255, ${alpha * 0.55})`);
-          bokeh.addColorStop(1, `rgba(${rgb}, 0)`);
-          ctx.fillStyle = bokeh;
+          const len = p.r * (6 + pulse * 4);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${aClamp(alpha * 0.62)})`;
+          ctx.lineWidth = 0.7;
           ctx.beginPath();
-          ctx.arc(p.x, parallaxY, p.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(p.x - len, parallaxY);
+          ctx.lineTo(p.x + len, parallaxY);
+          ctx.moveTo(p.x, parallaxY - len * 0.85);
+          ctx.lineTo(p.x, parallaxY + len * 0.85);
+          ctx.stroke();
         } else {
-          ctx.fillStyle = `rgba(${rgb}, ${Math.min(1, alpha)})`;
+          ctx.fillStyle = `rgba(${rgb}, ${aClamp(alpha)})`;
           ctx.beginPath();
           ctx.arc(p.x, parallaxY, p.r, 0, Math.PI * 2);
           ctx.fill();
@@ -202,6 +171,8 @@ export default function CinematicAtmosphere() {
         raf = requestAnimationFrame(render);
       }
     };
+
+    const aClamp = (v: number) => Math.max(0, Math.min(1, v));
 
     const onVisibility = () => {
       cancelAnimationFrame(raf);
@@ -232,73 +203,55 @@ export default function CinematicAtmosphere() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[radial-gradient(ellipse_at_24%_48%,#2b0610_0%,#12080c_40%,#0b0b0d_74%,#000000_100%)]"
+      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[#000000]"
     >
-      {/* Deep Apple Music crimson, system pink & berry nebula blooms */}
+      {/* Pure cosmic obsidian-black void with whisper-quiet crimson depth */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 72% 56% at 50% 42%, rgba(16, 2, 7, 0.96) 0%, rgba(5, 1, 3, 0.992) 40%, rgba(1, 1, 2, 0.998) 72%, #000000 100%)",
+        }}
+      />
+
+      {/* Restrained drifting deep-crimson cosmic nebula accents */}
       <div className="cinema-orb cinema-orb-a" />
       <div className="cinema-orb cinema-orb-b" />
       <div className="cinema-orb cinema-orb-c" />
 
-      {/* Cinematic diagonal light leaks */}
-      <div className="cinema-leak cinema-leak-a" />
-      <div className="cinema-leak cinema-leak-b" />
-
-      {/* Anamorphic horizontal lens flare streaks */}
-      <div className="cinema-flare-streak cinema-flare-top" />
-      <div className="cinema-flare-streak cinema-flare-mid" />
-
-      {/* Optical bokeh rings */}
+      {/* Subtle deep-crimson interstellar dust band */}
       <div
-        className="cinema-lens-ring right-[8vw] top-[10vh] size-[18rem] sm:size-[24rem]"
+        className="absolute left-1/2 top-[44%] h-[24rem] w-[82rem] -translate-x-1/2 -translate-y-1/2 -rotate-[9deg] rounded-full opacity-22 blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,245,247,0.14) 0%, rgba(250,36,60,0.16) 30%, rgba(184,35,90,0.13) 56%, transparent 74%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,212,222,0.22), 0 0 80px rgba(250,36,60,0.18)",
-        }}
-      />
-      <div
-        className="cinema-lens-ring left-[12vw] top-[46vh] size-[14rem] sm:size-[18rem]"
-        style={{
-          animationDelay: "-7s",
-          background:
-            "radial-gradient(circle, rgba(250,36,60,0.2) 0%, rgba(255,55,95,0.14) 40%, rgba(184,35,90,0.08) 64%, transparent 78%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,204,216,0.2)",
-        }}
-      />
-      <div
-        className="cinema-lens-ring bottom-[8vh] right-[18vw] size-[9rem] sm:size-[13rem]"
-        style={{
-          animationDelay: "-3.5s",
-          background:
-            "radial-gradient(circle, rgba(184,35,90,0.22) 0%, rgba(28,28,30,0.2) 50%, transparent 76%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,196,214,0.2)",
+            "radial-gradient(ellipse, rgba(250, 36, 60, 0.2) 0%, rgba(110, 12, 38, 0.14) 44%, transparent 74%)",
         }}
       />
 
-      {/* Interactive optical liquid-glass reflection gliding behind cards */}
+      {/* Restrained cursor-responsive crimson glow behind glass cards */}
       <div
         ref={pointerGlowRef}
-        className="absolute left-0 top-0 size-[40rem] rounded-full opacity-55 mix-blend-screen will-change-transform max-md:hidden"
+        className="absolute left-0 top-0 size-[35rem] rounded-full opacity-35 mix-blend-screen will-change-transform max-md:hidden"
         style={{
-          transform: "translate3d(28vw, 8vh, 0)",
+          transform: "translate3d(28vw, 12vh, 0)",
           background:
-            "radial-gradient(circle, rgba(255,55,95,0.18) 0%, rgba(250,36,60,0.14) 34%, rgba(184,35,90,0.08) 56%, transparent 74%)",
+            "radial-gradient(circle, rgba(200, 24, 58, 0.16) 0%, rgba(112, 14, 42, 0.1) 40%, transparent 72%)",
         }}
       />
 
-      {/* Subtle architectural prismatic glass horizon shimmer */}
+      {/* Deep cosmic corner vignette */}
       <div
-        className="absolute inset-0 opacity-[0.14]"
+        className="absolute inset-0"
         style={{
-          backgroundImage:
-            "linear-gradient(125deg, transparent 0%, rgba(255,255,255,0.22) 28%, transparent 44%, rgba(250,36,60,0.22) 66%, rgba(184,35,90,0.15) 80%, transparent 94%)",
+          background:
+            "radial-gradient(ellipse at 50% 46%, transparent 26%, rgba(0, 0, 0, 0.56) 72%, rgba(0, 0, 0, 0.92) 100%)",
         }}
       />
 
-      {/* Twinkling starfield, 4-point lens flare stars, and optical bokeh */}
+      {/* Crisp twinkling starfield & delicate 4-point flare stars */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 block size-full opacity-95 mix-blend-screen"
+        className="absolute inset-0 block size-full opacity-95"
       />
     </div>
   );

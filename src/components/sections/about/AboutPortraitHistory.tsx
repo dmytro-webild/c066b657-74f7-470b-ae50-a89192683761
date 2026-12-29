@@ -57,10 +57,10 @@ const AboutPortraitHistory = ({
     <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground", className)}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-45 mix-blend-screen blur-[110px]"
+        className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-22 mix-blend-screen blur-[125px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(184,35,90,0.3) 0%, rgba(250,36,60,0.22) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(165,20,52,0.28) 0%, rgba(110,12,38,0.18) 50%, transparent 76%)",
         }}
       />
       <div
