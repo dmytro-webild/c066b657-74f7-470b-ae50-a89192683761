@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import Icon, { type IconName } from "@/components/kit/Icon";
@@ -9,7 +10,7 @@ import Media from "@/components/kit/Media";
 
 const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 
-type Tool = { name: string; logoSrc?: string; icon?: IconName };
+type Tool = { name: string; logo?: ReactNode; logoSrc?: string; icon?: IconName };
 type Service = { title: string; description?: string; icon?: IconName; href?: string };
 
 type FeaturesToolStackListProps = {
@@ -40,7 +41,7 @@ const FeaturesToolStackList = ({ titleQuiet, title, toolsLabel, tools = [], item
               {toolsLabel && <p className="text-[length:var(--text-body)] font-medium leading-[1.4] tracking-[-0.02em] text-muted-foreground">{toolsLabel}</p>}
               <ul className="flex flex-wrap gap-2.5">
                 {tools.map((tool, i) => {
-                  const iconOnly = Boolean(tool.logoSrc || tool.icon);
+                  const iconOnly = Boolean(tool.logo || tool.logoSrc || tool.icon);
                   return (
                     <motion.li key={`${i}-${tool.name}`} {...slide(i)} className="group relative">
                       <div
@@ -51,7 +52,9 @@ const FeaturesToolStackList = ({ titleQuiet, title, toolsLabel, tools = [], item
                           iconOnly ? "aspect-square" : "px-4",
                         )}
                       >
-                        {tool.logoSrc ? (
+                        {tool.logo ? (
+                          tool.logo
+                        ) : tool.logoSrc ? (
                           <Media src={tool.logoSrc} alt="" loading="lazy" decoding="async" className="size-[45%] object-contain" />
                         ) : tool.icon ? (
                           <Icon name={tool.icon} aria-hidden="true" className="size-[45%] transition-colors group-hover:text-accent" strokeWidth={1.75} />
