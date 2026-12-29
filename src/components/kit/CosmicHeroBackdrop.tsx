@@ -13,8 +13,15 @@ type CosmicStar = {
   cross: boolean;
 };
 
-export default function CosmicHeroBackdrop() {
+type CosmicHeroBackdropProps = {
+  variant?: "hero" | "carousel";
+};
+
+export default function CosmicHeroBackdrop({
+  variant = "hero",
+}: CosmicHeroBackdropProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isCarousel = variant === "carousel";
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -33,14 +40,16 @@ export default function CosmicHeroBackdrop() {
 
     const seedStars = () => {
       stars.length = 0;
-      const count = Math.min(180, Math.max(70, Math.floor((width * height) / 7600)));
+      const count = isCarousel
+        ? Math.min(300, Math.max(100, Math.floor((width * height) / 6400)))
+        : Math.min(180, Math.max(70, Math.floor((width * height) / 7600)));
       for (let i = 0; i < count; i += 1) {
         const rand = (seed: number) => {
           const x = Math.sin((i + 1) * seed) * 10000;
           return x - Math.floor(x);
         };
         const t = rand(12.9898);
-        const cross = i % 27 === 0;
+        const cross = isCarousel ? i % 24 === 0 : i % 27 === 0;
         stars.push({
           x: rand(78.233) * width,
           y: rand(45.164) * height,
@@ -144,7 +153,7 @@ export default function CosmicHeroBackdrop() {
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [isCarousel]);
 
   return (
     <div
@@ -155,8 +164,9 @@ export default function CosmicHeroBackdrop() {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(ellipse 64% 54% at 50% 47%, rgba(20, 2, 8, 0.96) 0%, rgba(7, 1, 4, 0.99) 36%, rgba(1, 1, 2, 0.998) 68%, #000000 100%)",
+          background: isCarousel
+            ? "radial-gradient(ellipse 68% 48% at 50% 38%, rgba(14, 2, 7, 0.94) 0%, rgba(5, 1, 3, 0.992) 38%, rgba(1, 1, 2, 0.998) 70%, #000000 100%)"
+            : "radial-gradient(ellipse 64% 54% at 50% 47%, rgba(20, 2, 8, 0.96) 0%, rgba(7, 1, 4, 0.99) 36%, rgba(1, 1, 2, 0.998) 68%, #000000 100%)",
         }}
       />
 
@@ -164,29 +174,46 @@ export default function CosmicHeroBackdrop() {
       <div
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(circle at 50% 46%, transparent 28%, rgba(0, 0, 0, 0.58) 72%, rgba(0, 0, 0, 0.94) 100%)",
+          background: isCarousel
+            ? "radial-gradient(ellipse at 50% 40%, transparent 24%, rgba(0, 0, 0, 0.64) 70%, rgba(0, 0, 0, 0.96) 100%)"
+            : "radial-gradient(circle at 50% 46%, transparent 28%, rgba(0, 0, 0, 0.58) 72%, rgba(0, 0, 0, 0.94) 100%)",
         }}
       />
 
       {/* Crisp deep-space pinpoint starfield */}
       <canvas ref={canvasRef} className="absolute inset-0 block size-full opacity-95" />
 
-      {/* Subtle atmospheric dust band curving behind the planet */}
+      {/* Subtle atmospheric dust band */}
       <div
-        className="absolute left-1/2 top-[48%] h-[22rem] w-[72rem] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] rounded-full opacity-28 blur-[95px]"
+        className={
+          isCarousel
+            ? "absolute left-1/2 top-[39%] h-[20rem] w-[76rem] -translate-x-1/2 -translate-y-1/2 -rotate-[8deg] rounded-full opacity-20 blur-[110px]"
+            : "absolute left-1/2 top-[48%] h-[22rem] w-[72rem] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] rounded-full opacity-28 blur-[95px]"
+        }
         style={{
-          background:
-            "radial-gradient(ellipse, rgba(250, 36, 60, 0.24) 0%, rgba(120, 16, 48, 0.16) 42%, transparent 74%)",
+          background: isCarousel
+            ? "radial-gradient(ellipse, rgba(250, 36, 60, 0.22) 0%, rgba(100, 12, 40, 0.14) 44%, transparent 74%)"
+            : "radial-gradient(ellipse, rgba(250, 36, 60, 0.24) 0%, rgba(120, 16, 48, 0.16) 42%, transparent 74%)",
         }}
       />
 
-      {/* Subtle bottom fade so Hero transitions gracefully into the rest of the site */}
+      {isCarousel && (
+        <div
+          className="absolute inset-x-0 top-0 h-28"
+          style={{
+            background:
+              "linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0) 100%)",
+          }}
+        />
+      )}
+
+      {/* Subtle bottom fade so section transitions gracefully into the rest of the site */}
       <div
         className="absolute inset-x-0 bottom-0 h-32"
         style={{
-          background:
-            "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 100%)",
+          background: isCarousel
+            ? "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.72) 100%)"
+            : "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.5) 100%)",
         }}
       />
     </div>
