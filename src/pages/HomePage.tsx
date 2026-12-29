@@ -77,7 +77,7 @@ export default function HomePage() {
 
       <div id="home" data-section="hero">
         <HeroCardHand
-          availability="Our music travelled across 86 countries in 2026"
+          availability="400K+ Streams across 86 countries in 2026"
           titleQuiet="The world of"
           title={ARTIST.name}
           descriptionLead="Vocalist, musician and producer."
@@ -104,9 +104,9 @@ export default function HomePage() {
 
       <div id="catalogue" data-section="catalogue">
         <LiquidGlassCarousel
-          titleQuiet="01 / Official Releases"
+          titleQuiet="Official Releases"
           title="Spin the Catalogue"
-          description="Every official YouTube lyric video and Spotify audio release by Tusharr Medade in an interactive Cover Flow. Filter, drag, scrub, or click any sleeve to listen right here."
+          description=""
           items={carouselItems}
           activeTrackIndex={activeFilteredIndex >= 0 ? activeFilteredIndex : undefined}
           isPlaying={isPlaying}
@@ -246,7 +246,7 @@ export default function HomePage() {
 
       <div id="about" data-section="about">
         <AboutPortraitHistory
-          titleQuiet="02 / The Artist"
+          titleQuiet="The Artist"
           title="Not Just Songs. A Body of Work."
           imageSrc={ARTIST.silhouettePhoto}
           imageAlt="Tusharr Medade silhouette lit in deep crimson"
@@ -280,7 +280,7 @@ export default function HomePage() {
           ]}
           paragraphs={[
             {
-              lead: "Meet Tusharr Medade.",
+              lead: "Hi.",
               text: "I am a vocalist, musician, and producer. Over the last two years, I have been quietly building a body of work that does one thing — turns emotions into cinematic music experiences.",
             },
             {
@@ -297,7 +297,7 @@ export default function HomePage() {
 
       <div id="yuga-project" data-section="yuga-project">
         <YugaProjectSection
-          titleQuiet="03 / The Yuga Project"
+          titleQuiet="The Yuga Project"
           title="A Devotional Space"
           description="Where timeless spirituality meets modern cinematic music — ancient Sanskrit stotrams, sacred mantras, and epic retellings reimagined through cinematic orchestration, ambient textures, and soulful vocals."
           stats={[
@@ -310,7 +310,7 @@ export default function HomePage() {
 
       <div id="services" data-section="features">
         <FeaturesToolStackList
-          titleQuiet="04 / Work With Me"
+          titleQuiet="Work With Me"
           title="Let's Create Something Together"
           toolsLabel="Listen everywhere"
           tools={PLATFORMS.map((p) => ({
@@ -360,7 +360,7 @@ export default function HomePage() {
 
       <div id="faq" data-section="faq">
         <FaqStickyBooking
-          titleQuiet="05 / Details"
+          titleQuiet="Details"
           title="Common Questions"
           items={[
             {
@@ -401,7 +401,7 @@ export default function HomePage() {
 
       <div id="contact-booking-card" data-section="contact">
         <ContactBookingCard
-          titleQuiet="06 / Enquiries"
+          titleQuiet="Enquiries"
           title="Start a Conversation"
           fields={{
             name: "Name",
