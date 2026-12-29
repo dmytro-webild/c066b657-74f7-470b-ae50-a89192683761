@@ -94,9 +94,9 @@ export default function MusicPlayerDock() {
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
             onClick={() => playTrack(currentIndex)}
             aria-label={`Play ${currentTrack.title} by ${ARTIST.name}`}
-            className="pointer-events-auto group flex items-center gap-3 rounded-full border border-border bg-[color-mix(in_srgb,var(--card)_82%,transparent)] py-2 pl-2 pr-4 text-foreground shadow-[0_12px_40px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-transform duration-300 hover:-translate-y-0.5"
+            className="glass-pill pointer-events-auto group flex items-center gap-3 rounded-full py-2 pl-2 pr-4 text-foreground shadow-[0_14px_44px_-8px_rgba(0,4,24,0.85),0_0_24px_-10px_color-mix(in_srgb,var(--accent)_40%,transparent)] transition-transform duration-300 hover:-translate-y-0.5"
           >
-            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[inset_0_2px_4px_0_rgb(255_255_255_/_0.3)]">
+            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_90%,var(--accent)),var(--flare-violet))] text-primary-foreground shadow-[inset_0_1.5px_2px_0_rgba(255,255,255,0.45),0_0_16px_-4px_var(--accent)]">
               <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-col items-start text-left">
@@ -116,7 +116,7 @@ export default function MusicPlayerDock() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? undefined : { opacity: 0, y: 20, scale: 0.96 }}
             transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
-            className="pointer-events-auto w-full max-w-[24rem] overflow-hidden rounded-[var(--radius-card)] border border-border bg-[color-mix(in_srgb,var(--card)_88%,transparent)] text-foreground shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+            className="kit-card pointer-events-auto w-full max-w-[24rem] overflow-hidden text-foreground !backdrop-blur-2xl"
           >
             <div className="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -171,7 +171,7 @@ export default function MusicPlayerDock() {
             {!isMinimized && (
               <div className="space-y-3 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="inline-flex rounded-full border border-border bg-background/70 p-0.5 text-[length:var(--text-label)]">
+                  <div className="inline-flex rounded-full border border-[var(--glass-border)] bg-white/[0.05] p-0.5 text-[length:var(--text-label)]">
                     <button
                       type="button"
                       onClick={() => {
@@ -183,7 +183,7 @@ export default function MusicPlayerDock() {
                       }}
                       className={`rounded-full px-3 py-1 font-semibold transition-colors ${
                         isYouTube
-                          ? "bg-primary text-primary-foreground"
+                          ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_90%,var(--accent)),var(--flare-violet))] text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -194,7 +194,7 @@ export default function MusicPlayerDock() {
                       onClick={() => setPlayerMode("spotify")}
                       className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-semibold transition-colors ${
                         !isYouTube
-                          ? "bg-primary text-primary-foreground"
+                          ? "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_90%,var(--accent)),var(--flare-violet))] text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.4)]"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -214,7 +214,7 @@ export default function MusicPlayerDock() {
                 </div>
 
                 {isYouTube ? (
-                  <div className="relative aspect-video w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep">
+                  <div className="relative aspect-video w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--deep)_72%,transparent)]">
                     <iframe
                       ref={iframeRef}
                       key={currentTrack.youtubeId}
@@ -234,7 +234,7 @@ export default function MusicPlayerDock() {
                       </p>
                     )}
                     <div
-                      className={`relative w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep ${
+                      className={`relative w-full overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--deep)_72%,transparent)] ${
                         isArtistSpotifyEmbed ? "h-[232px]" : "h-[152px]"
                       }`}
                     >
@@ -258,10 +258,10 @@ export default function MusicPlayerDock() {
                         key={track.id}
                         type="button"
                         onClick={() => playTrack(idx)}
-                        className={`flex items-center justify-between gap-2 rounded-[0.65rem] px-2.5 py-1.5 text-left transition-colors ${
+                        className={`flex items-center justify-between gap-2 rounded-[0.65rem] border px-2.5 py-1.5 text-left transition-colors ${
                           active
-                            ? "bg-[color-mix(in_srgb,var(--primary)_18%,var(--card))] text-foreground"
-                            : "text-muted-foreground hover:bg-secondary/70 hover:text-foreground"
+                            ? "border-accent/45 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_28%,transparent),color-mix(in_srgb,var(--accent)_14%,transparent))] text-foreground"
+                            : "border-transparent text-muted-foreground hover:border-white/10 hover:bg-white/[0.06] hover:text-foreground"
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-2">
@@ -293,13 +293,13 @@ export default function MusicPlayerDock() {
             )}
 
             {isYouTube ? (
-              <div className="flex items-center justify-between border-t border-border bg-background/50 px-3.5 py-2.5">
+              <div className="flex items-center justify-between border-t border-border bg-white/[0.03] px-3.5 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={prev}
                     aria-label="Previous track"
-                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white/10"
                   >
                     <SkipBack className="size-4" aria-hidden="true" />
                   </button>
@@ -307,7 +307,7 @@ export default function MusicPlayerDock() {
                     type="button"
                     onClick={togglePlay}
                     aria-label={isPlaying ? "Pause track" : "Play track"}
-                    className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[inset_0_2px_4px_0_rgb(255_255_255_/_0.3)] transition-transform active:scale-95"
+                    className="flex size-9 items-center justify-center rounded-full border border-white/25 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_90%,var(--accent)),var(--flare-violet))] text-primary-foreground shadow-[inset_0_1.5px_2px_0_rgba(255,255,255,0.45),0_0_18px_-4px_var(--accent)] transition-transform active:scale-95"
                   >
                     {isPlaying ? (
                       <Pause className="size-4 fill-current" aria-hidden="true" />
@@ -319,7 +319,7 @@ export default function MusicPlayerDock() {
                     type="button"
                     onClick={next}
                     aria-label="Next track"
-                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white/10"
                   >
                     <SkipForward className="size-4" aria-hidden="true" />
                   </button>
@@ -333,7 +333,7 @@ export default function MusicPlayerDock() {
                     type="button"
                     onClick={toggleMute}
                     aria-label={isMuted ? "Unmute" : "Mute"}
-                    className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                    className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground"
                   >
                     {isMuted ? (
                       <VolumeX className="size-4" aria-hidden="true" />
@@ -344,13 +344,13 @@ export default function MusicPlayerDock() {
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-between gap-2 border-t border-border bg-background/50 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2 border-t border-border bg-white/[0.03] px-3.5 py-2.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={prev}
                     aria-label="Previous track"
-                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white/10"
                   >
                     <SkipBack className="size-4" aria-hidden="true" />
                   </button>
@@ -358,7 +358,7 @@ export default function MusicPlayerDock() {
                     type="button"
                     onClick={next}
                     aria-label="Next track"
-                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-secondary"
+                    className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white/10"
                   >
                     <SkipForward className="size-4" aria-hidden="true" />
                   </button>

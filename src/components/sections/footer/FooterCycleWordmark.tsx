@@ -74,8 +74,19 @@ const FooterCycleWordmark = ({
   const columns = contacts.length + (socials.length > 0 ? 1 : 0);
 
   return (
-    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative -mt-px overflow-hidden bg-deep pt-[var(--section-space)] text-deep-foreground", className)}>
-      <div className="mx-auto w-[var(--container)]">
+    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative -mt-px overflow-hidden bg-[color-mix(in_srgb,var(--deep)_62%,transparent)] pt-[var(--section-space)] text-deep-foreground backdrop-blur-2xl", className)}>
+      {/* Top cosmic horizon anamorphic lens flare */}
+      <div aria-hidden="true" className="lens-flare-bar pointer-events-none absolute inset-x-0 top-0 opacity-90" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 mix-blend-screen blur-[100px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(92,225,255,0.34) 0%, rgba(157,107,255,0.22) 48%, transparent 74%)",
+        }}
+      />
+
+      <div className="relative mx-auto w-[var(--container)]">
         <motion.h2
           aria-label={[titleLead, words[0], titleQuiet].filter(Boolean).join(" ")}
           initial={reduce ? false : { opacity: 0.001, filter: "blur(5px)", y: 10 }}
@@ -95,7 +106,7 @@ const FooterCycleWordmark = ({
                     animate={{ opacity: 1, y: "0%", filter: "blur(0px)" }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: "-60%", filter: "blur(6px)" }}
                     transition={CYCLE}
-                    className="whitespace-nowrap"
+                    className="whitespace-nowrap text-accent drop-shadow-[0_0_24px_color-mix(in_srgb,var(--accent)_45%,transparent)]"
                   >
                     {word}
                   </motion.p>
@@ -104,7 +115,7 @@ const FooterCycleWordmark = ({
             )}
           </div>
           {titleQuiet && (
-            <p className="text-[color-mix(in_srgb,var(--deep-foreground)_50%,var(--deep))]">
+            <p className="text-[color-mix(in_srgb,var(--deep-foreground)_58%,transparent)]">
               {titleQuiet}
             </p>
           )}
@@ -123,7 +134,7 @@ const FooterCycleWordmark = ({
                 <p className="text-[length:var(--text-small)] font-medium leading-[1.2] text-[color-mix(in_srgb,var(--deep-foreground)_55%,var(--deep))]">{contact.label}</p>
                 <a
                   href={contact.href}
-                  className="w-fit text-[length:var(--text-body-lg)] leading-[1.4] text-deep-foreground [overflow-wrap:anywhere] transition-colors duration-300 hover:text-[color-mix(in_srgb,var(--deep-foreground)_70%,var(--deep))]"
+                  className="w-fit text-[length:var(--text-body-lg)] leading-[1.4] text-deep-foreground [overflow-wrap:anywhere] transition-colors duration-300 hover:text-accent"
                 >
                   {contact.text}
                 </a>
@@ -137,7 +148,7 @@ const FooterCycleWordmark = ({
                     <a
                       key={`${index}-${social.href}`}
                       href={social.href}
-                      className="inline-flex min-h-8 items-center rounded-full bg-deep-foreground px-3 text-[length:var(--text-label)] font-semibold leading-[1.12] text-deep transition-colors duration-300 hover:bg-[color-mix(in_srgb,var(--deep-foreground)_80%,var(--deep))]"
+                      className="glass-pill inline-flex min-h-8 items-center rounded-full px-3 text-[length:var(--text-label)] font-semibold leading-[1.12] text-deep-foreground transition-colors duration-300 hover:border-[var(--glass-border-strong)] hover:text-accent"
                     >
                       <p className="whitespace-nowrap">{social.text}</p>
                     </a>
@@ -149,7 +160,7 @@ const FooterCycleWordmark = ({
         )}
 
         {(links.length > 0 || copyright) && (
-          <div className="mt-[clamp(1.75rem,3vw,2rem)] flex flex-col gap-6 border-t border-[color-mix(in_srgb,var(--deep-foreground)_22%,var(--deep))] pt-[clamp(1.5rem,2.4vw,2rem)] sm:flex-row sm:items-end sm:justify-between">
+          <div className="mt-[clamp(1.75rem,3vw,2rem)] flex flex-col gap-6 border-t border-[var(--glass-border)] pt-[clamp(1.5rem,2.4vw,2rem)] sm:flex-row sm:items-end sm:justify-between">
             {links.length > 0 && (
               <nav aria-label="Footer" className="flex min-w-0 flex-col gap-3">
                 <p className="text-[length:var(--text-label)] font-medium leading-[1.2] text-[color-mix(in_srgb,var(--deep-foreground)_55%,var(--deep))]">{menuTitle}</p>
@@ -158,7 +169,7 @@ const FooterCycleWordmark = ({
                     <a
                       key={`${index}-${link.href}`}
                       href={link.href}
-                      className="whitespace-nowrap text-[length:var(--text-label)] font-semibold leading-[1.2] text-deep-foreground transition-colors duration-300 hover:text-[color-mix(in_srgb,var(--deep-foreground)_60%,var(--deep))]"
+                      className="whitespace-nowrap text-[length:var(--text-label)] font-semibold leading-[1.2] text-deep-foreground transition-colors duration-300 hover:text-accent"
                     >
                       {link.text}
                     </a>
@@ -195,12 +206,12 @@ const FooterCycleWordmark = ({
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.8, ease: EASE }}
               style={{ fontSize: `calc(var(--text-display) * ${scale})` }}
-              className="whitespace-pre text-center font-[family-name:var(--font-heading)] font-medium leading-[1] tracking-[var(--heading-tracking)] text-deep-foreground"
+              className="whitespace-pre text-center font-[family-name:var(--font-heading)] font-medium leading-[1] tracking-[var(--heading-tracking)] text-deep-foreground drop-shadow-[0_0_48px_color-mix(in_srgb,var(--accent)_28%,transparent)]"
             >
               {brand}
             </motion.p>
           )}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] backdrop-blur-[10px] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] backdrop-blur-[12px] [mask-image:linear-gradient(to_bottom,transparent,black)]" />
         </div>
       </div>
     </footer>

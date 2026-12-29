@@ -39,7 +39,7 @@ const FaqStickyBooking = ({ titleQuiet, title, items, booking, ariaLabel, classN
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <section aria-label={ariaLabel ?? title} className={cn("relative border-b border-border py-[var(--section-space)] text-foreground", className)}>
+    <section aria-label={ariaLabel ?? title} className={cn("glass-divider relative border-b border-border py-[var(--section-space)] text-foreground", className)}>
       <div className="mx-auto grid w-[var(--container)] grid-cols-1 gap-x-[clamp(1.5rem,3vw,2rem)] gap-y-[clamp(2.5rem,5vw,3.5rem)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <div className="min-w-0">
           <LaunchfolioTwoTone quiet={titleQuiet} strong={title} className="min-w-0 max-w-[12em] text-[length:var(--text-h2)] leading-[1] tracking-[var(--heading-tracking)] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)]" />
@@ -52,7 +52,10 @@ const FaqStickyBooking = ({ titleQuiet, title, items, booking, ariaLabel, classN
                   layout={reduce ? false : "position"}
                   {...lfSlide(index, reduce)}
                   transition={{ ...lfSlide(index, reduce).transition, layout: { type: "spring", duration: 0.4, bounce: 0 } }}
-                  className="kit-card overflow-hidden rounded-[calc(var(--radius-card)*0.75)]"
+                  className={cn(
+                    "kit-card overflow-hidden rounded-[calc(var(--radius-card)*0.82)]",
+                    isOpen && "!border-[var(--glass-border-strong)] !shadow-[0_24px_64px_-20px_rgba(0,4,24,0.88),0_0_32px_-12px_color-mix(in_srgb,var(--accent)_34%,transparent),inset_0_1px_0_rgba(255,255,255,0.34)]",
+                  )}
                 >
                   <h3>
                     <button
@@ -63,9 +66,9 @@ const FaqStickyBooking = ({ titleQuiet, title, items, booking, ariaLabel, classN
                       onClick={() => setOpen(isOpen ? null : index)}
                       className="flex w-full cursor-pointer items-start gap-[clamp(0.75rem,1.6vw,1.25rem)] px-[clamp(1rem,1.4vw,1.25rem)] py-[clamp(0.875rem,1.2vw,1rem)] text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     >
-                      <div aria-hidden="true" className="shrink-0 pt-[0.15em] text-[length:var(--text-body)] leading-[1.4] text-muted-foreground tabular-nums">{pad(index + 1)}</div>
+                      <div aria-hidden="true" className="shrink-0 pt-[0.15em] text-[length:var(--text-body)] leading-[1.4] text-accent tabular-nums">{pad(index + 1)}</div>
                       <div className="min-w-0 flex-1 text-[length:var(--text-body)] font-semibold leading-[1.4] tracking-[-0.02em] [overflow-wrap:anywhere]">{item.title}</div>
-                      <svg aria-hidden="true" viewBox="0 0 12 12" className="mt-[0.35em] size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <svg aria-hidden="true" viewBox="0 0 12 12" className="mt-[0.35em] size-3 shrink-0 text-accent" fill="none" stroke="currentColor" strokeWidth="1.5">
                         <path d="M0 6h12" />
                         <motion.path d="M6 0v12" animate={{ scaleY: isOpen ? 0 : 1 }} style={{ originY: "50%" }} transition={{ type: "spring", duration: 0.4, bounce: 0 }} />
                       </svg>
@@ -106,7 +109,7 @@ const FaqStickyBooking = ({ titleQuiet, title, items, booking, ariaLabel, classN
             alt={booking.imageAlt ?? ""}
             loading="lazy"
             decoding="async"
-            className="size-16 rounded-full object-cover"
+            className="size-16 rounded-full object-cover ring-2 ring-white/25 shadow-[0_0_24px_-4px_color-mix(in_srgb,var(--accent)_42%,transparent)]"
           />
           <LaunchfolioTwoTone as="h3" quiet={booking.titleQuiet} strong={booking.title} className="mt-[clamp(1.5rem,2.4vw,2rem)] text-[length:var(--text-h3)] leading-[1.15] tracking-[var(--heading-tracking)] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)]" />
           {booking.description && (

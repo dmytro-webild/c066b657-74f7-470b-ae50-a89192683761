@@ -44,13 +44,25 @@ export default function YugaProjectSection({
       ref={sectionRef}
       aria-label={[titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground",
+        "glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground",
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-12%] top-[10%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent)_20%,transparent),transparent_68%)] blur-3xl"
+        className="pointer-events-none absolute right-[-10%] top-[6%] h-[30rem] w-[32rem] rounded-full opacity-55 mix-blend-screen blur-[105px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(92,225,255,0.28) 0%, rgba(157,107,255,0.2) 48%, transparent 74%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[2%] left-[-8%] h-[22rem] w-[26rem] rounded-full opacity-40 mix-blend-screen blur-[100px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,107,181,0.26) 0%, rgba(255,216,181,0.12) 52%, transparent 76%)",
+        }}
       />
       <div className="relative mx-auto w-[var(--container)]">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
@@ -67,10 +79,10 @@ export default function YugaProjectSection({
             )}
           </div>
           {stats.length > 0 && (
-            <div className="flex flex-wrap gap-8 lg:col-span-5 lg:justify-end">
+            <div className="flex flex-wrap gap-4 lg:col-span-5 lg:justify-end">
               {stats.map((stat, i) => (
-                <motion.div key={stat.label} {...lfSlide(i, reduce)} className="flex flex-col gap-1">
-                  <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h2)] font-medium leading-none tracking-[var(--heading-tracking)] text-accent tabular-nums">
+                <motion.div key={stat.label} {...lfSlide(i, reduce)} className="kit-card flex flex-col gap-1 px-5 py-4">
+                  <p className="font-[family-name:var(--font-heading)] text-[length:var(--text-h2)] font-medium leading-none tracking-[var(--heading-tracking)] text-accent tabular-nums drop-shadow-[0_0_24px_color-mix(in_srgb,var(--accent)_42%,transparent)]">
                     {stat.value}
                   </p>
                   <p className="text-[length:var(--text-label)] font-semibold uppercase tracking-[0.06em] text-muted-foreground">

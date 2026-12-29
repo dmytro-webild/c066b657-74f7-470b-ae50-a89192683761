@@ -54,8 +54,16 @@ const AboutPortraitHistory = ({
   });
 
   return (
-    <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("relative border-b border-border py-[var(--section-space)] text-foreground", className)}>
-      <div className="mx-auto flex w-[var(--container)] flex-col gap-[clamp(2.5rem,5vw,4rem)]">
+    <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground", className)}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-40 mix-blend-screen blur-[110px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(157,107,255,0.3) 0%, rgba(92,225,255,0.16) 52%, transparent 76%)",
+        }}
+      />
+      <div className="relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(2.5rem,5vw,4rem)]">
         <LaunchfolioTwoTone
           quiet={titleQuiet}
           strong={title}
@@ -65,18 +73,20 @@ const AboutPortraitHistory = ({
         <div className="grid grid-cols-1 gap-[clamp(2.5rem,5vw,4rem)] lg:grid-cols-12 lg:gap-x-[clamp(1.5rem,4vw,4rem)]">
           <div className="flex min-w-0 flex-col gap-[clamp(2rem,4vw,3rem)] lg:col-span-5">
             <div className="flex flex-col gap-4">
-              <motion.div {...lfRise(0, reduce)} className="aspect-[9/10] w-full max-w-[16rem] overflow-hidden rounded-[var(--radius-image)] lg:max-w-[28rem]">
-                <MotionMedia {...lfSettle(reduce)} src={imageSrc} alt={imageAlt ?? name} loading="lazy" decoding="async" className="size-full object-cover" />
+              <motion.div {...lfRise(0, reduce)} className="kit-card w-full max-w-[16rem] p-2 lg:max-w-[28rem]">
+                <div className="aspect-[9/10] w-full overflow-hidden rounded-[calc(var(--radius-image)*0.8)]">
+                  <MotionMedia {...lfSettle(reduce)} src={imageSrc} alt={imageAlt ?? name} loading="lazy" decoding="async" className="size-full object-cover" />
+                </div>
               </motion.div>
               <div className="flex flex-col gap-1">
                 <h3 className="text-[length:calc(var(--text-body-lg)*1.22)] leading-[1.3] tracking-[-0.03em] [overflow-wrap:break-word]">{name}</h3>
                 <p className="text-[length:var(--text-small)] font-medium leading-[1.4] tracking-[-0.01em] text-muted-foreground">{role}</p>
               </div>
               {socials.length > 0 && (
-                <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                <ul className="flex flex-wrap gap-2">
                   {socials.map((social, i) => (
                     <motion.li key={`${i}-${social.text}`} {...slide(i)}>
-                      <a href={social.href} className="btn-link whitespace-nowrap underline decoration-border underline-offset-4 hover:decoration-current">
+                      <a href={social.href} className="glass-pill inline-flex min-h-8 items-center rounded-full px-3.5 text-[length:var(--text-label)] font-semibold text-foreground whitespace-nowrap transition-colors duration-300 hover:border-[var(--glass-border-strong)] hover:text-accent">
                         {social.text}
                       </a>
                     </motion.li>

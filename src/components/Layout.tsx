@@ -10,9 +10,9 @@ export default function Layout() {
   return (
     <MusicPlayerProvider>
       <div
-        className="relative isolate flex min-h-svh flex-col bg-background text-foreground"
+        className="relative isolate flex min-h-svh flex-col bg-transparent text-foreground"
         data-button="square"
-        data-card="filled"
+        data-card="glass"
         data-pattern="none"
       >
         <CinematicAtmosphere />
@@ -36,7 +36,7 @@ export default function Layout() {
         <main
           className="relative z-10 flex-grow"
           data-button="square"
-          data-card="filled"
+          data-card="glass"
           data-pattern="none"
         >
           <Outlet />

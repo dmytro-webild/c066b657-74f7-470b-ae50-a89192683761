@@ -39,7 +39,7 @@ interface LiquidGlassCarouselProps {
 }
 
 const getFallbackBackground = (accent?: string) =>
-  `radial-gradient(circle at 28% 24%, ${accent ?? "#e12d45"}, #1a0a10 58%, #070305 100%)`;
+  `radial-gradient(circle at 28% 24%, ${accent ?? "#647dff"}, #11183c 58%, #040510 100%)`;
 
 const getMetrics = (width: number) => {
   if (width < 520) {
@@ -429,10 +429,20 @@ const LiquidGlassCarousel = ({
     <section
       aria-label={[titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "relative w-full overflow-x-clip border-b border-border bg-transparent py-[var(--section-space)] text-foreground",
+        "glass-divider relative w-full overflow-x-clip border-b border-border bg-transparent py-[var(--section-space)] text-foreground",
         className,
       )}
     >
+      {/* Cosmic light leak glowing behind the active sleeve */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[44%] h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 mix-blend-screen blur-[95px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(92,225,255,0.28) 0%, rgba(157,107,255,0.2) 48%, transparent 76%)",
+        }}
+      />
+
       <div className="relative mx-auto flex w-[var(--container)] flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <LaunchfolioTwoTone
           quiet={titleQuiet}
@@ -483,7 +493,7 @@ const LiquidGlassCarousel = ({
                 width: `${cardSize}px`,
                 height: `${cardSize}px`,
               }}
-              className="group absolute left-1/2 top-1/2 overflow-hidden rounded-[var(--radius-image)] border border-border bg-card p-0 text-left will-change-transform data-[centered=true]:border-foreground/30 data-[centered=true]:shadow-[0_24px_60px_-14px_rgba(0,0,0,0.95)]"
+              className="group absolute left-1/2 top-1/2 overflow-hidden rounded-[var(--radius-image)] border border-[var(--glass-border)] bg-card p-0 text-left will-change-transform data-[centered=true]:border-[var(--glass-border-strong)] data-[centered=true]:shadow-[0_28px_72px_-16px_rgba(0,4,24,0.92),0_0_42px_-12px_color-mix(in_srgb,var(--accent)_42%,transparent),0_0_0_1px_rgba(255,255,255,0.22)]"
             >
               {!showFallback ? (
                 <img
@@ -527,11 +537,11 @@ const LiquidGlassCarousel = ({
           <div ref={captionRef} aria-live="polite" className="flex flex-col items-center gap-1.5">
             <div className="flex flex-wrap items-center justify-center gap-2">
               {current.source && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 text-[length:var(--text-label)] font-semibold text-foreground">
+                <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[length:var(--text-label)] font-semibold text-foreground">
                   <span
                     className={cn(
                       "size-1.5 rounded-full",
-                      current.source === "spotify" ? "bg-[#1db954]" : "bg-accent",
+                      current.source === "spotify" ? "bg-[#1db954] shadow-[0_0_8px_#1db954]" : "bg-accent shadow-[0_0_8px_var(--accent)]",
                     )}
                     aria-hidden="true"
                   />
@@ -539,7 +549,7 @@ const LiquidGlassCarousel = ({
                 </span>
               )}
               {current.mood && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/85 px-3 py-1 text-[length:var(--text-label)] font-semibold text-accent">
+                <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[length:var(--text-label)] font-semibold text-accent">
                   {current.mood}
                 </span>
               )}
