@@ -45,8 +45,13 @@ const LaunchfolioLoader = ({ name, role = "Portfolio" }: LaunchfolioLoaderProps)
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[100] h-svh overflow-clip">
-      <motion.div initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: 0.5, ease: "linear", delay: 1.1 }} className="absolute inset-0 bg-background">
-        <div className={`${RAILS} border-x border-border`} />
+      <motion.div
+        initial={{ opacity: 1 }}
+        animate={{ opacity: 0 }}
+        transition={{ duration: 0.5, ease: "linear", delay: 1.1 }}
+        className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,#111e4f_0%,#050717_55%,#020309_100%)]"
+      >
+        <div className={`${RAILS} border-x border-[var(--glass-border)] opacity-45`} />
       </motion.div>
       <motion.div
         initial={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -54,7 +59,7 @@ const LaunchfolioLoader = ({ name, role = "Portfolio" }: LaunchfolioLoaderProps)
         transition={{ duration: 0.4, ease: [0.55, 0, 1, 0.45], delay: 0.9 }}
         className="absolute inset-0 flex flex-col items-center justify-center"
       >
-        <div className="text-center text-[length:var(--text-h1)] leading-[0.95] tracking-[var(--heading-tracking)] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)]">
+        <div className="text-center text-[length:var(--text-h1)] leading-[0.95] tracking-[var(--heading-tracking)] [font-family:var(--font-heading)] [font-weight:var(--heading-weight)] drop-shadow-[0_0_36px_color-mix(in_srgb,var(--accent)_35%,transparent)]">
           <Words text={role} start={0.05} className={QUIET} />
           <Words text={name} start={0.2} className="text-foreground" />
         </div>
@@ -64,7 +69,7 @@ const LaunchfolioLoader = ({ name, role = "Portfolio" }: LaunchfolioLoaderProps)
           initial={{ scaleX: 0, opacity: 1 }}
           animate={{ scaleX: 1, opacity: 0 }}
           transition={{ scaleX: { duration: 0.7, ease: EASE_IN_OUT, delay: 0.15 }, opacity: { duration: 0.3, ease: "linear", delay: 0.95 } }}
-          className="h-px origin-left bg-foreground/25"
+          className="lens-flare-bar origin-left"
         />
       </div>
     </div>

@@ -66,11 +66,11 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
             layout={!reduce}
             transition={NAV_SPRING}
             style={{ borderRadius: 32 }}
-            className="pointer-events-auto max-w-full shadow-[0_18px_50px_-18px_rgba(0,0,0,0.72)]"
+            className="pointer-events-auto max-w-full shadow-[0_18px_52px_-16px_rgba(0,4,24,0.82),0_0_28px_-12px_color-mix(in_srgb,var(--accent)_38%,transparent)]"
           >
             <GlassSurface
-              blur="1.1rem"
-              className="h-14 w-auto max-w-full rounded-[32px] border border-[color-mix(in_srgb,var(--foreground)_16%,transparent)] bg-[color-mix(in_srgb,var(--background)_26%,transparent)] px-2"
+              blur="1.45rem"
+              className="h-14 w-auto max-w-full rounded-[32px] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--background)_20%,transparent)] px-2"
             >
               <div className="flex h-full max-w-full items-center gap-[clamp(1rem,3vw,3rem)] py-2">
                 <motion.a layout={!reduce ? "position" : false} transition={NAV_SPRING} href="#" aria-label={brand} className="flex min-w-0 items-center gap-2.5 pl-0.5 pr-1 text-foreground">
@@ -78,7 +78,7 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
                     <img src={logoSrc} alt={brand} loading="eager" decoding="async" className="h-[1.75rem] w-auto max-w-[9rem] object-contain" />
                   ) : (
                     <>
-                      {avatarSrc && <Media src={avatarSrc} alt="" decoding="async" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-white/20" />}
+                      {avatarSrc && <Media src={avatarSrc} alt="" decoding="async" className="size-8 shrink-0 rounded-full object-cover ring-1 ring-white/30 shadow-[0_0_16px_-4px_color-mix(in_srgb,var(--accent)_55%,transparent)]" />}
                       <p className="truncate text-[length:var(--text-small)] font-semibold leading-[1.12] tracking-[-0.02em]">{brand}</p>
                     </>
                   )}
@@ -104,7 +104,7 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
                         initial={reduce ? false : { opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ ...LINK_SPRING, delay: navItems.length * 0.06 }}
-                        className="btn-secondary min-h-10 border border-white/15 bg-[color-mix(in_srgb,var(--background)_45%,transparent)] px-4 backdrop-blur-md hover:bg-[color-mix(in_srgb,var(--primary)_78%,transparent)] hover:text-primary-foreground"
+                        className="btn-primary min-h-10 !rounded-full px-4"
                       >
                         {cta.text}
                       </motion.a>
@@ -118,7 +118,7 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
                     onClick={() => setOpen((value) => !value)}
                     aria-expanded={open}
                     aria-label={open ? closeText : menuText}
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-300 hover:bg-white/10"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground transition-colors duration-300 hover:bg-white/15"
                   >
                     {open ? <X aria-hidden="true" className="size-5" strokeWidth={1.75} /> : <Ellipsis aria-hidden="true" className="size-6" strokeWidth={2.25} />}
                   </motion.button>
@@ -137,8 +137,8 @@ const NavbarPillCollapse = ({ brand, logoSrc, avatarSrc, navItems, cta, menuText
                 className="pointer-events-auto mt-2 w-full max-w-[24rem] origin-top"
               >
                 <GlassSurface
-                  blur="1.25rem"
-                  className="h-auto w-full rounded-[var(--radius-card)] border border-[color-mix(in_srgb,var(--foreground)_16%,transparent)] bg-[color-mix(in_srgb,var(--background)_58%,transparent)] p-3"
+                  blur="1.75rem"
+                  className="h-auto w-full rounded-[var(--radius-card)] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--background)_52%,transparent)] p-3 shadow-[0_24px_60px_-16px_rgba(0,4,24,0.88)]"
                 >
                   <div className="flex w-full flex-col gap-1">
                     {navItems.map((item, index) => (

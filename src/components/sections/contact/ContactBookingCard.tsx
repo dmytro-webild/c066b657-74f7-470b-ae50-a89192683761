@@ -63,16 +63,24 @@ const ContactBookingCard = ({
   const slide = (index: number) => (reduce ? {} : lfSlide(index, reduce));
 
   return (
-    <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("relative border-b border-border py-[var(--section-space)] text-foreground", className)}>
-      <div className="mx-auto w-[var(--container)]">
+    <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground", className)}>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-[10%] bottom-[6%] h-[24rem] w-[30rem] rounded-full opacity-45 mix-blend-screen blur-[105px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(92,225,255,0.28) 0%, rgba(157,107,255,0.2) 52%, transparent 76%)",
+        }}
+      />
+      <div className="relative mx-auto w-[var(--container)]">
         <LaunchfolioTwoTone
           quiet={titleQuiet}
           strong={title}
           className="max-w-[16em] text-[length:var(--text-h2)] leading-[1] tracking-[var(--heading-tracking)] [font-weight:var(--heading-weight)]"
         />
 
-        <div className="mt-[clamp(2.5rem,5vw,4rem)] grid grid-cols-1 gap-[clamp(2.5rem,4vw,3rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-[clamp(1.5rem,3vw,3rem)]">
-          <form onSubmit={form.onSubmit} className="flex min-w-0 flex-col gap-[clamp(1.5rem,2.4vw,2rem)]">
+        <div className="mt-[clamp(2.5rem,5vw,4rem)] grid grid-cols-1 gap-[clamp(1.5rem,3vw,2rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <form onSubmit={form.onSubmit} className="kit-card flex min-w-0 flex-col gap-[clamp(1.5rem,2.4vw,2rem)] p-[clamp(1.5rem,2.6vw,2rem)]">
             {form.honeypot}
             <div className="grid grid-cols-1 gap-[clamp(1.5rem,2.4vw,2rem)] sm:grid-cols-2 sm:gap-[var(--gap)]">
               <motion.div {...slide(0)} className="flex min-w-0 flex-col gap-2">
@@ -85,7 +93,7 @@ const ContactBookingCard = ({
                   required
                   autoComplete="name"
                   disabled={form.sent}
-                  className="w-full min-w-0 border-0 border-b border-border bg-transparent py-3 text-[length:var(--text-body-lg)] text-foreground outline-none transition-colors duration-300 focus:border-foreground disabled:opacity-60"
+                  className="w-full min-w-0 rounded-[0.625rem] border border-white/12 bg-white/[0.04] px-3.5 py-3 text-[length:var(--text-body)] text-foreground outline-none transition-colors duration-300 focus:border-accent focus:bg-white/[0.07] focus:shadow-[0_0_20px_-8px_var(--accent)] disabled:opacity-60"
                 />
               </motion.div>
               <motion.div {...slide(1)} className="flex min-w-0 flex-col gap-2">
@@ -99,7 +107,7 @@ const ContactBookingCard = ({
                   required
                   autoComplete="email"
                   disabled={form.sent}
-                  className="w-full min-w-0 border-0 border-b border-border bg-transparent py-3 text-[length:var(--text-body-lg)] text-foreground outline-none transition-colors duration-300 focus:border-foreground disabled:opacity-60"
+                  className="w-full min-w-0 rounded-[0.625rem] border border-white/12 bg-white/[0.04] px-3.5 py-3 text-[length:var(--text-body)] text-foreground outline-none transition-colors duration-300 focus:border-accent focus:bg-white/[0.07] focus:shadow-[0_0_20px_-8px_var(--accent)] disabled:opacity-60"
                 />
               </motion.div>
             </div>
@@ -113,7 +121,7 @@ const ContactBookingCard = ({
                 required
                 rows={5}
                 disabled={form.sent}
-                className="w-full min-w-0 resize-none border-0 border-b border-border bg-transparent py-3 text-[length:var(--text-body-lg)] leading-[1.4] text-foreground outline-none transition-colors duration-300 focus:border-foreground disabled:opacity-60"
+                className="w-full min-w-0 resize-none rounded-[0.625rem] border border-white/12 bg-white/[0.04] px-3.5 py-3 text-[length:var(--text-body)] leading-[1.45] text-foreground outline-none transition-colors duration-300 focus:border-accent focus:bg-white/[0.07] focus:shadow-[0_0_20px_-8px_var(--accent)] disabled:opacity-60"
               />
             </motion.div>
             <motion.div {...slide(3)} className="flex min-h-11 flex-wrap items-center gap-x-6 gap-y-3">
@@ -143,7 +151,7 @@ const ContactBookingCard = ({
             transition={{ duration: slow, ease, delay: 0.15 }}
             className="kit-card flex min-w-0 flex-col items-start p-[clamp(1.5rem,2.6vw,2rem)]"
           >
-            <Media src={imageSrc} alt={imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-full object-cover" />
+            <Media src={imageSrc} alt={imageAlt} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-full object-cover ring-2 ring-white/25 shadow-[0_0_24px_-4px_color-mix(in_srgb,var(--accent)_42%,transparent)]" />
             <LaunchfolioTwoTone
               as="h3"
               quiet={cardQuiet}

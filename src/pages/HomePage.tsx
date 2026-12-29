@@ -123,8 +123,8 @@ export default function HomePage() {
                     aria-pressed={selected}
                     className={
                       selected
-                        ? "inline-flex items-center gap-2 rounded-full border border-accent/60 bg-primary px-4 py-2 text-[length:var(--text-label)] font-semibold text-primary-foreground shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--primary)_70%,transparent)] transition-colors"
-                        : "inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground backdrop-blur-md transition-colors hover:border-foreground/30 hover:text-foreground"
+                        ? "btn-primary min-h-0 !rounded-full px-4 py-2 text-[length:var(--text-label)]"
+                        : "glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground transition-colors hover:border-[var(--glass-border-strong)] hover:text-foreground"
                     }
                   >
                     {item.id === "youtube" && <Video className="size-3.5" aria-hidden="true" />}
@@ -158,7 +158,7 @@ export default function HomePage() {
                     <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-border bg-deep">
+                <div className="overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--deep)_65%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
                   <iframe
                     src={ARTIST.spotifyEmbedUrl}
                     title={`${ARTIST.name} Top Tracks on Spotify`}
@@ -204,8 +204,8 @@ export default function HomePage() {
                           onClick={() => playTrack(globalIndex)}
                           className={
                             isActive
-                              ? "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-accent/50 bg-[color-mix(in_srgb,var(--primary)_20%,transparent)] px-3 py-2.5 text-left text-foreground transition-colors"
-                              : "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-transparent bg-background/40 px-3 py-2.5 text-left text-muted-foreground transition-colors hover:border-border hover:bg-secondary/60 hover:text-foreground"
+                              ? "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-accent/55 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--primary)_30%,transparent),color-mix(in_srgb,var(--accent)_14%,transparent))] px-3 py-2.5 text-left text-foreground shadow-[0_0_20px_-8px_color-mix(in_srgb,var(--accent)_55%,transparent),inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-md transition-colors"
+                              : "flex w-full items-center justify-between gap-2 rounded-[0.75rem] border border-white/8 bg-white/[0.03] px-3 py-2.5 text-left text-muted-foreground transition-colors hover:border-[var(--glass-border)] hover:bg-white/[0.09] hover:text-foreground"
                           }
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
