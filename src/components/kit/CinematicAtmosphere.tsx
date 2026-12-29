@@ -17,14 +17,14 @@ type StarParticle = {
 };
 
 const PALETTE: Record<StarParticle["hue"], string> = {
-  cyan: "92, 225, 255",
-  violet: "165, 128, 255",
-  rose: "255, 122, 188",
-  warm: "255, 224, 192",
-  ice: "242, 248, 255",
+  cyan: "243, 139, 84",
+  violet: "138, 86, 162",
+  rose: "217, 47, 82",
+  warm: "255, 208, 176",
+  ice: "252, 240, 234",
 };
 
-const HUES: StarParticle["hue"][] = ["ice", "cyan", "violet", "ice", "rose", "warm"];
+const HUES: StarParticle["hue"][] = ["ice", "rose", "cyan", "violet", "warm", "rose"];
 
 export default function CinematicAtmosphere() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -232,9 +232,9 @@ export default function CinematicAtmosphere() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[radial-gradient(ellipse_at_50%_-10%,#101c4a_0%,#060a22_42%,#040510_76%,#020309_100%)]"
+      className="pointer-events-none fixed inset-0 -z-20 overflow-hidden bg-[radial-gradient(ellipse_at_24%_48%,#330c18_0%,#120a1c_40%,#07050b_74%,#030206_100%)]"
     >
-      {/* Deep cosmic nebula blooms */}
+      {/* Deep crimson, sunset & plum nebula blooms */}
       <div className="cinema-orb cinema-orb-a" />
       <div className="cinema-orb cinema-orb-b" />
       <div className="cinema-orb cinema-orb-c" />
@@ -247,42 +247,42 @@ export default function CinematicAtmosphere() {
       <div className="cinema-flare-streak cinema-flare-top" />
       <div className="cinema-flare-streak cinema-flare-mid" />
 
-      {/* Optical lens flare rings & prismatic ghosts */}
+      {/* Optical bokeh rings inspired by the uploaded portrait */}
       <div
-        className="cinema-lens-ring right-[9vw] top-[8vh] size-[18rem] sm:size-[24rem]"
+        className="cinema-lens-ring right-[8vw] top-[10vh] size-[18rem] sm:size-[24rem]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(92,225,255,0.16) 28%, rgba(157,107,255,0.1) 52%, transparent 72%)",
-          boxShadow: "inset 0 0 0 1px rgba(175,235,255,0.22), 0 0 70px rgba(92,225,255,0.16)",
+            "radial-gradient(circle, rgba(255,222,204,0.16) 0%, rgba(217,47,82,0.16) 30%, rgba(127,76,153,0.14) 56%, transparent 74%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,212,196,0.22), 0 0 80px rgba(217,47,82,0.18)",
         }}
       />
       <div
-        className="cinema-lens-ring left-[14vw] top-[52vh] size-[12rem] sm:size-[16rem]"
+        className="cinema-lens-ring left-[12vw] top-[46vh] size-[14rem] sm:size-[18rem]"
         style={{
           animationDelay: "-7s",
           background:
-            "radial-gradient(circle, rgba(255,107,181,0.14) 0%, rgba(255,216,181,0.12) 38%, rgba(92,225,255,0.06) 62%, transparent 76%)",
-          boxShadow: "inset 0 0 0 1px rgba(255,205,232,0.18)",
+            "radial-gradient(circle, rgba(217,47,82,0.22) 0%, rgba(243,139,84,0.14) 40%, rgba(127,76,153,0.08) 64%, transparent 78%)",
+          boxShadow: "inset 0 0 0 1px rgba(255,198,184,0.2)",
         }}
       />
       <div
-        className="cinema-lens-ring bottom-[10vh] right-[18vw] size-[8rem] sm:size-[11rem]"
+        className="cinema-lens-ring bottom-[8vh] right-[18vw] size-[9rem] sm:size-[13rem]"
         style={{
           animationDelay: "-3.5s",
           background:
-            "radial-gradient(circle, rgba(92,225,255,0.16) 0%, rgba(157,107,255,0.1) 46%, transparent 74%)",
-          boxShadow: "inset 0 0 0 1px rgba(150,230,255,0.24)",
+            "radial-gradient(circle, rgba(127,76,153,0.24) 0%, rgba(34,29,66,0.18) 50%, transparent 76%)",
+          boxShadow: "inset 0 0 0 1px rgba(196,156,216,0.22)",
         }}
       />
 
-      {/* Interactive optical light reflection gliding behind glass cards */}
+      {/* Interactive optical liquid-glass reflection gliding behind cards */}
       <div
         ref={pointerGlowRef}
         className="absolute left-0 top-0 size-[40rem] rounded-full opacity-55 mix-blend-screen will-change-transform max-md:hidden"
         style={{
           transform: "translate3d(28vw, 8vh, 0)",
           background:
-            "radial-gradient(circle, rgba(92,225,255,0.22) 0%, rgba(157,107,255,0.14) 32%, rgba(255,107,181,0.06) 54%, transparent 72%)",
+            "radial-gradient(circle, rgba(243,139,84,0.2) 0%, rgba(217,47,82,0.15) 34%, rgba(127,76,153,0.09) 56%, transparent 74%)",
         }}
       />
 
@@ -291,7 +291,7 @@ export default function CinematicAtmosphere() {
         className="absolute inset-0 opacity-[0.14]"
         style={{
           backgroundImage:
-            "linear-gradient(125deg, transparent 0%, rgba(255,255,255,0.28) 28%, transparent 44%, rgba(92,225,255,0.22) 66%, transparent 82%)",
+            "linear-gradient(125deg, transparent 0%, rgba(255,232,216,0.24) 28%, transparent 44%, rgba(217,47,82,0.22) 66%, rgba(127,76,153,0.16) 80%, transparent 94%)",
         }}
       />
 

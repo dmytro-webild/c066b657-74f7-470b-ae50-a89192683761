@@ -30,7 +30,13 @@ float noise(vec3 p) {
 float line(float d, float wide) { d /= wide; return exp(-d * d); }
 float strand(vec3 p, float sharp) { return pow(max(0.0, 1.0 - abs(noise(p)) * 2.4), sharp); }
 vec3 spectrum(float w) {
-  return vec3(line(w - 0.14, 0.24) + 0.35 * line(w - 1.0, 0.16), line(w - 0.48, 0.23), line(w - 0.82, 0.24));
+  vec3 sunset = vec3(0.98, 0.56, 0.31);
+  vec3 crimson = vec3(0.88, 0.17, 0.32);
+  vec3 plum = vec3(0.54, 0.28, 0.65);
+  vec3 midnight = vec3(0.24, 0.21, 0.54);
+  if (w < 0.33) return mix(sunset, crimson, w / 0.33);
+  if (w < 0.68) return mix(crimson, plum, (w - 0.33) / 0.35);
+  return mix(plum, midnight, (w - 0.68) / 0.32);
 }
 void main() {
   float r = length(vAt);

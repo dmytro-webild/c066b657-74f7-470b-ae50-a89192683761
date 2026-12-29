@@ -57,11 +57,15 @@ const AboutPortraitHistory = ({
     <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground", className)}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-40 mix-blend-screen blur-[110px]"
+        className="pointer-events-none absolute -left-[12%] top-[24%] h-[26rem] w-[30rem] rounded-full opacity-45 mix-blend-screen blur-[110px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(157,107,255,0.3) 0%, rgba(92,225,255,0.16) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(127,76,153,0.34) 0%, rgba(217,47,82,0.22) 52%, transparent 76%)",
         }}
+      />
+      <div
+        aria-hidden="true"
+        className="liquid-orb pointer-events-none absolute right-[8%] top-[18%] size-12 opacity-65 max-md:hidden"
       />
       <div className="relative mx-auto flex w-[var(--container)] flex-col gap-[clamp(2.5rem,5vw,4rem)]">
         <LaunchfolioTwoTone
