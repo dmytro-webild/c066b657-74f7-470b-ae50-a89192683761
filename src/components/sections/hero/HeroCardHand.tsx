@@ -9,7 +9,6 @@ import {
 import { ChevronDown, Play } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import CosmicHeroBackdrop from "@/components/kit/CosmicHeroBackdrop";
 import PlanetAudioVisualizer from "@/components/kit/PlanetAudioVisualizer";
 import SoundRing from "@/components/kit/SoundRing";
 import WeightShiftHeading from "@/components/showcase/WeightShiftHeading";
@@ -142,7 +141,7 @@ const HeroCardHand = ({
       data-intro-delay={introDelay}
       aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "glass-divider relative isolate w-full border-b border-white/10 bg-[#000000] text-white",
+        "glass-divider relative isolate w-full border-b border-white/10 text-white",
         reduce ? "min-h-[100svh] overflow-x-clip" : "h-[195svh] overflow-x-clip",
         className,
       )}
@@ -154,8 +153,15 @@ const HeroCardHand = ({
           !reduce && "sticky top-0",
         )}
       >
-        {/* Deep cosmic near-black void & twinkling starfield */}
-        <CosmicHeroBackdrop />
+        {/* Subtle deep-crimson interstellar dust band behind the planet */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[48%] h-[22rem] w-[72rem] -translate-x-1/2 -translate-y-1/2 -rotate-[12deg] rounded-full opacity-26 blur-[95px]"
+          style={{
+            background:
+              "radial-gradient(ellipse, rgba(250, 36, 60, 0.24) 0%, rgba(120, 16, 48, 0.16) 42%, transparent 74%)",
+          }}
+        />
 
         {/* Tight deep-crimson cosmic corona tightly framing the planet */}
         <motion.div

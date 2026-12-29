@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ExternalLink, Pause, Play } from "lucide-react";
-import CosmicHeroBackdrop from "@/components/kit/CosmicHeroBackdrop";
 import LaunchfolioTwoTone from "@/components/kit/LaunchfolioTwoTone";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -466,20 +465,17 @@ const LiquidGlassCarousel = ({
     <section
       aria-label={[titleQuiet, title].filter(Boolean).join(" ")}
       className={cn(
-        "glass-divider relative isolate w-full overflow-x-clip border-b border-white/10 bg-[#000000] py-[var(--section-space)] text-foreground",
+        "glass-divider relative isolate w-full overflow-x-clip border-b border-white/10 py-[var(--section-space)] text-foreground",
         className,
       )}
     >
-      {/* Much darker cosmic black starfield void */}
-      <CosmicHeroBackdrop variant="carousel" />
-
       {/* Restrained deep-crimson backlight behind center cover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[39%] h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-28 mix-blend-screen blur-[120px]"
+        className="pointer-events-none absolute left-1/2 top-[39%] h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-24 mix-blend-screen blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,55,95,0.28) 0%, rgba(184,35,90,0.18) 42%, rgba(48,6,20,0.14) 68%, transparent 82%)",
+            "radial-gradient(circle, rgba(255,55,95,0.26) 0%, rgba(184,35,90,0.16) 42%, rgba(48,6,20,0.12) 68%, transparent 82%)",
         }}
       />
 

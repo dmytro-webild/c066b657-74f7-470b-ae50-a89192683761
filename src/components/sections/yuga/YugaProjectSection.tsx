@@ -50,18 +50,18 @@ export default function YugaProjectSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-[6%] h-[30rem] w-[32rem] rounded-full opacity-55 mix-blend-screen blur-[105px]"
+        className="pointer-events-none absolute right-[-10%] top-[6%] h-[30rem] w-[32rem] rounded-full opacity-24 mix-blend-screen blur-[125px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,55,95,0.26) 0%, rgba(184,35,90,0.22) 48%, transparent 74%)",
+            "radial-gradient(circle, rgba(190,22,58,0.26) 0%, rgba(112,14,42,0.18) 48%, transparent 76%)",
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[2%] left-[-8%] h-[22rem] w-[26rem] rounded-full opacity-45 mix-blend-screen blur-[100px]"
+        className="pointer-events-none absolute bottom-[2%] left-[-8%] h-[22rem] w-[26rem] rounded-full opacity-20 mix-blend-screen blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(250,36,60,0.28) 0%, rgba(255,100,130,0.14) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(175,20,52,0.24) 0%, rgba(92,10,32,0.15) 52%, transparent 76%)",
         }}
       />
       <div

@@ -74,15 +74,15 @@ const FooterCycleWordmark = ({
   const columns = contacts.length + (socials.length > 0 ? 1 : 0);
 
   return (
-    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative -mt-px overflow-hidden bg-[color-mix(in_srgb,var(--deep)_62%,transparent)] pt-[var(--section-space)] text-deep-foreground backdrop-blur-2xl", className)}>
+    <footer aria-label={ariaLabel ?? `${brand} footer`} className={cn("relative -mt-px overflow-hidden bg-gradient-to-b from-black/20 via-black/40 to-black/75 pt-[var(--section-space)] text-deep-foreground", className)}>
       {/* Top cosmic horizon anamorphic lens flare */}
-      <div aria-hidden="true" className="lens-flare-bar pointer-events-none absolute inset-x-0 top-0 opacity-90" />
+      <div aria-hidden="true" className="lens-flare-bar pointer-events-none absolute inset-x-0 top-0 opacity-65" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-48 mix-blend-screen blur-[100px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-26 mix-blend-screen blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,55,95,0.32) 0%, rgba(250,36,60,0.22) 42%, rgba(184,35,90,0.18) 66%, transparent 78%)",
+            "radial-gradient(circle, rgba(185,22,58,0.3) 0%, rgba(110,12,38,0.18) 48%, transparent 78%)",
         }}
       />
 
