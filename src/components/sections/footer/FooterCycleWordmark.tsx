@@ -79,10 +79,10 @@ const FooterCycleWordmark = ({
       <div aria-hidden="true" className="lens-flare-bar pointer-events-none absolute inset-x-0 top-0 opacity-90" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 mix-blend-screen blur-[100px]"
+        className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-48 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(92,225,255,0.34) 0%, rgba(157,107,255,0.22) 48%, transparent 74%)",
+            "radial-gradient(circle, rgba(243,139,84,0.34) 0%, rgba(217,47,82,0.22) 42%, rgba(127,76,153,0.2) 66%, transparent 78%)",
         }}
       />
 

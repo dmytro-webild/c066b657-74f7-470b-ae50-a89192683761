@@ -66,10 +66,10 @@ const ContactBookingCard = ({
     <section ref={sectionRef} aria-label={ariaLabel ?? [titleQuiet, title].filter(Boolean).join(" ")} className={cn("glass-divider relative overflow-x-clip border-b border-border py-[var(--section-space)] text-foreground", className)}>
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-[10%] bottom-[6%] h-[24rem] w-[30rem] rounded-full opacity-45 mix-blend-screen blur-[105px]"
+        className="pointer-events-none absolute -right-[10%] bottom-[6%] h-[24rem] w-[30rem] rounded-full opacity-48 mix-blend-screen blur-[105px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(92,225,255,0.28) 0%, rgba(157,107,255,0.2) 52%, transparent 76%)",
+            "radial-gradient(circle, rgba(243,139,84,0.26) 0%, rgba(217,47,82,0.2) 46%, rgba(127,76,153,0.18) 68%, transparent 80%)",
         }}
       />
       <div className="relative mx-auto w-[var(--container)]">

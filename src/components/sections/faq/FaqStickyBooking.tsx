@@ -54,7 +54,7 @@ const FaqStickyBooking = ({ titleQuiet, title, items, booking, ariaLabel, classN
                   transition={{ ...lfSlide(index, reduce).transition, layout: { type: "spring", duration: 0.4, bounce: 0 } }}
                   className={cn(
                     "kit-card overflow-hidden rounded-[calc(var(--radius-card)*0.82)]",
-                    isOpen && "!border-[var(--glass-border-strong)] !shadow-[0_24px_64px_-20px_rgba(0,4,24,0.88),0_0_32px_-12px_color-mix(in_srgb,var(--accent)_34%,transparent),inset_0_1px_0_rgba(255,255,255,0.34)]",
+                    isOpen && "!border-[var(--glass-border-strong)] !shadow-[0_24px_64px_-20px_rgba(3,1,8,0.92),0_0_34px_-12px_color-mix(in_srgb,var(--accent)_36%,transparent),inset_0_1.5px_0_rgba(255,240,228,0.38)]",
                   )}
                 >
                   <h3>

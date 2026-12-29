@@ -105,7 +105,7 @@ export default function HomePage() {
         <LiquidGlassCarousel
           titleQuiet="01 / Official Releases"
           title="Spin the Catalogue"
-          description="Every official YouTube lyric video and Spotify audio release by Tusharr Medade in one interactive glass carousel. Filter, drag, or click any sleeve to listen right here."
+          description="Every official YouTube lyric video and Spotify audio release by Tusharr Medade in an interactive Cover Flow. Filter, drag, scrub, or click any sleeve to listen right here."
           items={carouselItems}
           activeTrackIndex={activeFilteredIndex >= 0 ? activeFilteredIndex : undefined}
           isPlaying={isPlaying}
@@ -124,7 +124,7 @@ export default function HomePage() {
                     className={
                       selected
                         ? "btn-primary min-h-0 !rounded-full px-4 py-2 text-[length:var(--text-label)]"
-                        : "glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground transition-colors hover:border-[var(--glass-border-strong)] hover:text-foreground"
+                        : "inline-flex items-center gap-2 rounded-full border border-transparent px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground transition-colors hover:border-[var(--glass-border)] hover:bg-white/[0.06] hover:text-foreground"
                     }
                   >
                     {item.id === "youtube" && <Video className="size-3.5" aria-hidden="true" />}
@@ -365,7 +365,7 @@ export default function HomePage() {
             {
               title: "Can I play Tusharr Medade's music right here?",
               description:
-                "Yes. Click Play Music in the hero, filter between YouTube videos and Spotify audio in the glass carousel, or use the player dock in the corner to jump between every release.",
+                "Yes. Click Play Music in the hero, filter between YouTube videos and Spotify audio in the Cover Flow, or use the player dock in the corner to jump between every release.",
             },
             {
               title: "Where can I stream the full catalogue?",

@@ -39,25 +39,25 @@ interface LiquidGlassCarouselProps {
 }
 
 const getFallbackBackground = (accent?: string) =>
-  `radial-gradient(circle at 28% 24%, ${accent ?? "#647dff"}, #11183c 58%, #040510 100%)`;
+  `radial-gradient(circle at 28% 24%, ${accent ?? "#d9414a"}, #241029 58%, #07050b 100%)`;
 
 const getMetrics = (width: number) => {
   if (width < 520) {
-    const size = Math.round(Math.min(264, Math.max(216, width * 0.68)));
-    return { size, gap: 20, stride: size + 20 };
+    const size = Math.round(Math.min(248, Math.max(198, width * 0.6)));
+    return { size, gapFactor: 0.56, stackStep: 0.22, zDrop: 120, rot: 54 };
   }
   if (width < 900) {
-    const size = Math.round(Math.min(316, Math.max(256, width * 0.42)));
-    return { size, gap: 26, stride: size + 26 };
+    const size = Math.round(Math.min(296, Math.max(242, width * 0.36)));
+    return { size, gapFactor: 0.62, stackStep: 0.24, zDrop: 145, rot: 56 };
   }
-  const size = Math.round(Math.min(352, Math.max(296, width * 0.27)));
-  return { size, gap: 32, stride: size + 32 };
+  const size = Math.round(Math.min(324, Math.max(276, width * 0.25)));
+  return { size, gapFactor: 0.66, stackStep: 0.25, zDrop: 165, rot: 58 };
 };
 
 const LiquidGlassCarousel = ({
   titleQuiet = "01 / Official Releases",
   title = "Spin the Catalogue",
-  description = "Drag, scroll, or step through the catalogue. Click the center sleeve to play the official track right here.",
+  description = "Drag, scroll, scrub, or step through the catalogue. Click the center sleeve to play the official track right here.",
   items,
   wheel = "horizontal",
   activeTrackIndex,
@@ -70,11 +70,12 @@ const LiquidGlassCarousel = ({
   const stageRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const goRef = useRef<(step: number) => void>(() => {});
+  const goToRef = useRef<(targetIndex: number) => void>(() => {});
+  const stepRef = useRef<(delta: number) => void>(() => {});
   const onPlayRef = useRef(onPlayItem);
   const [active, setActive] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [cardSize, setCardSize] = useState(328);
+  const [cardSize, setCardSize] = useState(312);
 
   useEffect(() => {
     onPlayRef.current = onPlayItem;
@@ -121,8 +122,9 @@ const LiquidGlassCarousel = ({
     let metrics = getMetrics(width);
     setCardSize(metrics.size);
 
-    let scroll = 0;
-    let target = 0;
+    // Continuous position in virtual-item units (e.g. 0, 1, 2 ...)
+    let pos = 0;
+    let targetPos = 0;
     let velocity = 0;
     let snapped = true;
     let lastInput = performance.now();
@@ -139,51 +141,47 @@ const LiquidGlassCarousel = ({
     let raf = 0;
     let visible = true;
 
-    const ease = 0.095;
-    const snapEase = 0.09;
-    const touchEase = 0.24;
-    const friction = 0.88;
-    const snapIdle = 110;
-    const flickIdle = 95;
-    const dragSpeed = 1.25;
-    const touchSpeed = 1.05;
-    const wheelSpeed = 1.1;
+    const ease = 0.11;
+    const snapEase = 0.11;
+    const touchEase = 0.25;
+    const friction = 0.86;
+    const snapIdle = 95;
+    const flickIdle = 90;
     const clickSlop = 6;
     const touchClickSlop = 12;
 
-    const cycleWidth = () => virtualCount * metrics.stride;
-
-    const wrapDelta = (raw: number, period: number) => {
+    const wrapOffset = (raw: number, period: number) => {
       if (period <= 0) return raw;
       const half = period / 2;
       return ((((raw + half) % period) + period) % period) - half;
     };
 
-    const nearestVirtual = (value: number) => Math.round(value / metrics.stride);
-
     const sourceOfVirtual = (vIdx: number) => ((vIdx % total) + total) % total;
 
     const layoutCards = () => {
-      const period = cycleWidth();
-      const maxVisible = width * 0.5 + metrics.size * 1.15;
+      const size = metrics.size;
+      const sideGap = size * metrics.gapFactor;
+      const stackStep = size * metrics.stackStep;
+      const maxVisibleOffset = Math.min(virtualCount / 2, width < 520 ? 3.2 : width < 900 ? 4.4 : 5.6);
 
       for (let v = 0; v < virtualCount; v++) {
         const node = cardRefs.current[v];
         if (!node) continue;
 
         if (virtualCount === 1) {
-          node.style.transform = `translate3d(-50%, -50%, 0) scale(1)`;
+          node.style.transform = `translate3d(-50%, 0, 48px) rotateY(0deg) scale(1)`;
           node.style.opacity = "1";
-          node.style.zIndex = "20";
+          node.style.zIndex = "100";
           node.style.pointerEvents = "auto";
           node.setAttribute("data-centered", "true");
           continue;
         }
 
-        const dx = wrapDelta(v * metrics.stride - scroll, period);
-        const absDx = Math.abs(dx);
+        const d = wrapOffset(v - pos, virtualCount);
+        const abs = Math.abs(d);
+        const sign = d < 0 ? -1 : 1;
 
-        if (absDx > maxVisible) {
+        if (abs > maxVisibleOffset) {
           node.style.opacity = "0";
           node.style.pointerEvents = "none";
           node.style.zIndex = "0";
@@ -191,21 +189,44 @@ const LiquidGlassCarousel = ({
           continue;
         }
 
-        const norm = Math.min(1, absDx / (metrics.stride * 2.15));
-        const scale = 1 - Math.pow(norm, 0.85) * 0.26;
-        const opacity = 1 - Math.pow(norm, 1.15) * 0.54;
-        const isCentered = absDx < metrics.stride * 0.32;
+        // Classic iTunes Cover Flow 3D geometry
+        let tx = 0;
+        let tz = 0;
+        let rotY = 0;
+        let scale = 1;
 
-        node.style.transform = `translate3d(calc(-50% + ${dx.toFixed(2)}px), -50%, 0) scale(${scale.toFixed(4)})`;
+        if (abs < 1) {
+          const t = abs;
+          const eased = t * t * (3 - 2 * t);
+          tx = sign * eased * sideGap;
+          tz = 48 - eased * (48 + metrics.zDrop);
+          rotY = -sign * eased * metrics.rot;
+          scale = 1.04 - eased * 0.16;
+        } else {
+          const extra = abs - 1;
+          tx = sign * (sideGap + extra * stackStep);
+          tz = -metrics.zDrop - extra * 24;
+          rotY = -sign * Math.min(64, metrics.rot + extra * 1.4);
+          scale = Math.max(0.76, 0.88 - extra * 0.02);
+        }
+
+        const fadeStart = maxVisibleOffset - 1.3;
+        const opacity =
+          abs <= fadeStart
+            ? 1
+            : Math.max(0, 1 - (abs - fadeStart) / Math.max(0.1, maxVisibleOffset - fadeStart));
+        const isCentered = abs < 0.34;
+
+        node.style.transform = `translate3d(calc(-50% + ${tx.toFixed(2)}px), 0, ${tz.toFixed(2)}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
         node.style.opacity = opacity.toFixed(3);
-        node.style.zIndex = String(Math.round(30 - norm * 25));
-        node.style.pointerEvents = "auto";
+        node.style.zIndex = String(Math.round(100 - abs * 10));
+        node.style.pointerEvents = opacity > 0.08 ? "auto" : "none";
         node.setAttribute("data-centered", isCentered ? "true" : "false");
       }
     };
 
     const updateActive = () => {
-      const ci = sourceOfVirtual(nearestVirtual(scroll));
+      const ci = sourceOfVirtual(Math.round(pos));
       if (ci !== lastCenter) {
         lastCenter = ci;
         setActive(ci);
@@ -215,13 +236,28 @@ const LiquidGlassCarousel = ({
     setActive(0);
     layoutCards();
 
-    goRef.current = (step: number) => {
+    stepRef.current = (delta: number) => {
       velocity = 0;
-      target = (nearestVirtual(target) + step) * metrics.stride;
+      targetPos = Math.round(targetPos) + delta;
       snapped = true;
       lastInput = performance.now();
       if (reduceMotion) {
-        scroll = target;
+        pos = targetPos;
+        updateActive();
+        layoutCards();
+      }
+    };
+
+    goToRef.current = (targetSrcIndex: number) => {
+      if (total <= 0) return;
+      velocity = 0;
+      const curSrc = sourceOfVirtual(Math.round(targetPos));
+      const delta = targetSrcIndex - curSrc;
+      targetPos = Math.round(targetPos) + delta;
+      snapped = true;
+      lastInput = performance.now();
+      if (reduceMotion) {
+        pos = targetPos;
         updateActive();
         layoutCards();
       }
@@ -233,7 +269,8 @@ const LiquidGlassCarousel = ({
       if (wheel === "horizontal" && !sideways) return;
       e.preventDefault();
       velocity = 0;
-      target += (sideways ? e.deltaX : e.deltaY) * wheelSpeed;
+      const raw = sideways ? e.deltaX : e.deltaY;
+      targetPos += raw / (metrics.size * 0.85);
       lastInput = performance.now();
       snapped = false;
     };
@@ -258,7 +295,7 @@ const LiquidGlassCarousel = ({
 
     const onPointerMove = (e: PointerEvent) => {
       if (!dragging || e.pointerId !== dragPointerId) return;
-      const sens = dragPointerType === "mouse" ? dragSpeed : touchSpeed;
+      const sens = dragPointerType === "mouse" ? 1 / (metrics.size * 0.56) : 1 / (metrics.size * 0.62);
       const dx = e.clientX - dragLastX;
       dragLastX = e.clientX;
       dragDist = Math.max(dragDist, Math.abs(e.clientX - dragStartX));
@@ -270,7 +307,7 @@ const LiquidGlassCarousel = ({
           // Ignore if pointer capture is unavailable on this input device.
         }
       }
-      target -= dx * sens;
+      targetPos -= dx * sens;
       dragVel = dragVel * 0.55 + -dx * sens * 0.45;
       dragMoveT = performance.now();
       lastInput = dragMoveT;
@@ -304,26 +341,24 @@ const LiquidGlassCarousel = ({
         suppressClick = false;
         return;
       }
-      const button = (e.currentTarget as HTMLButtonElement | null);
+      const button = e.currentTarget as HTMLButtonElement | null;
       if (!button) return;
       const vAttr = button.dataset.vindex;
       const srcAttr = button.dataset.srcindex;
       if (vAttr === undefined || srcAttr === undefined) return;
       const vIdx = Number(vAttr);
       const srcIdx = Number(srcAttr);
-      const period = cycleWidth();
-      const dx = wrapDelta(vIdx * metrics.stride - scroll, period);
-      if (Math.abs(dx) < metrics.stride * 0.34 || total === 1) {
+      const d = wrapOffset(vIdx - pos, virtualCount);
+      if (Math.abs(d) < 0.34 || total === 1) {
         onPlayRef.current?.(srcIdx);
         return;
       }
       velocity = 0;
-      target = scroll + dx;
-      target = nearestVirtual(target) * metrics.stride;
+      targetPos = Math.round(pos + d);
       snapped = true;
       lastInput = performance.now();
       if (reduceMotion) {
-        scroll = target;
+        pos = targetPos;
         updateActive();
         layoutCards();
       }
@@ -332,10 +367,10 @@ const LiquidGlassCarousel = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goRef.current(-1);
+        stepRef.current(-1);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        goRef.current(1);
+        stepRef.current(1);
       }
     };
 
@@ -350,21 +385,21 @@ const LiquidGlassCarousel = ({
 
     const tick = () => {
       if (!dragging) {
-        target += velocity;
+        targetPos += velocity;
         velocity *= friction;
-        if (Math.abs(velocity) < 0.08) velocity = 0;
-        if (!snapped && Math.abs(velocity) < 0.45 && performance.now() - lastInput > snapIdle) {
-          target = nearestVirtual(scroll) * metrics.stride;
+        if (Math.abs(velocity) < 0.002) velocity = 0;
+        if (!snapped && Math.abs(velocity) < 0.015 && performance.now() - lastInput > snapIdle) {
+          targetPos = Math.round(pos);
           snapped = true;
         }
       }
 
       if (reduceMotion) {
-        scroll = target;
+        pos = targetPos;
       } else {
         const follow =
           dragging && dragPointerType !== "mouse" ? touchEase : snapped ? snapEase : ease;
-        scroll += (target - scroll) * follow;
+        pos += (targetPos - pos) * follow;
       }
 
       updateActive();
@@ -381,12 +416,9 @@ const LiquidGlassCarousel = ({
     const resizeObserver = new ResizeObserver(() => {
       const nextWidth = Math.max(1, stage.clientWidth);
       if (nextWidth === width) return;
-      const currentIdx = nearestVirtual(scroll);
       width = nextWidth;
       metrics = getMetrics(width);
       setCardSize(metrics.size);
-      scroll = currentIdx * metrics.stride;
-      target = scroll;
       layoutCards();
     });
     resizeObserver.observe(stage);
@@ -425,6 +457,10 @@ const LiquidGlassCarousel = ({
   const isCurrentPlaying =
     isPlaying && activeTrackIndex === safeActive && current?.source !== "spotify";
 
+  // Reflection height below each album sleeve
+  const reflectionHeight = Math.round(cardSize * 0.42);
+  const stageHeight = cardSize + reflectionHeight + 64;
+
   return (
     <section
       aria-label={[titleQuiet, title].filter(Boolean).join(" ")}
@@ -433,13 +469,13 @@ const LiquidGlassCarousel = ({
         className,
       )}
     >
-      {/* Cosmic light leak glowing behind the active sleeve */}
+      {/* Atmospheric crimson-sunset-plum stage backlight behind center cover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[44%] h-[22rem] w-[42rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 mix-blend-screen blur-[95px]"
+        className="pointer-events-none absolute left-1/2 top-[39%] h-[24rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(92,225,255,0.28) 0%, rgba(157,107,255,0.2) 48%, transparent 76%)",
+            "radial-gradient(circle, rgba(243,139,84,0.28) 0%, rgba(217,47,82,0.26) 38%, rgba(127,76,153,0.22) 66%, transparent 82%)",
         }}
       />
 
@@ -458,82 +494,175 @@ const LiquidGlassCarousel = ({
 
       {filterSlot && (
         <div className="relative mx-auto mt-[clamp(1.25rem,2.2vw,1.75rem)] flex w-[var(--container)] flex-wrap items-center gap-2">
-          {filterSlot}
+          <div className="liquid-track-panel inline-flex flex-wrap items-center gap-1.5 rounded-full p-1.5">
+            {filterSlot}
+          </div>
         </div>
       )}
 
+      {/* iTunes-style 3D Cover Flow Stage */}
       <div
         ref={stageRef}
         tabIndex={0}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Official release artwork"
-        style={{ height: `${cardSize + 96}px` }}
-        className="relative mt-[clamp(0.5rem,1.2vw,0.875rem)] w-full cursor-grab overflow-x-clip overflow-y-visible bg-transparent py-12 outline-none select-none focus-visible:ring-1 focus-visible:ring-accent/60 active:cursor-grabbing [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [touch-action:pan-y]"
+        aria-label="Official release Cover Flow"
+        style={{
+          height: `${stageHeight}px`,
+          perspective: "1250px",
+          perspectiveOrigin: "50% 40%",
+        }}
+        className="relative mt-[clamp(0.75rem,1.6vw,1.25rem)] w-full cursor-grab overflow-x-clip overflow-y-visible bg-transparent pt-7 outline-none select-none focus-visible:ring-1 focus-visible:ring-accent/60 active:cursor-grabbing [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [touch-action:pan-y]"
       >
-        {virtualItems.map(({ item, srcIndex, vIndex, key }) => {
-          const showFallback = !item.image || Boolean(failedImages[item.image]);
-          const isActiveCard = srcIndex === safeActive;
-          const ringDist = Math.min(
-            Math.abs(srcIndex - safeActive),
-            total - Math.abs(srcIndex - safeActive),
-          );
-          return (
-            <button
-              key={key}
-              type="button"
-              ref={(node) => {
-                cardRefs.current[vIndex] = node;
-              }}
-              data-vindex={vIndex}
-              data-srcindex={srcIndex}
-              data-centered={isActiveCard ? "true" : "false"}
-              aria-label={`${item.title}${item.subtitle ? ` — ${item.subtitle}` : ""}`}
-              style={{
-                width: `${cardSize}px`,
-                height: `${cardSize}px`,
-              }}
-              className="group absolute left-1/2 top-1/2 overflow-hidden rounded-[var(--radius-image)] border border-[var(--glass-border)] bg-card p-0 text-left will-change-transform data-[centered=true]:border-[var(--glass-border-strong)] data-[centered=true]:shadow-[0_28px_72px_-16px_rgba(0,4,24,0.92),0_0_42px_-12px_color-mix(in_srgb,var(--accent)_42%,transparent),0_0_0_1px_rgba(255,255,255,0.22)]"
-            >
-              {!showFallback ? (
-                <img
-                  src={item.image}
-                  alt={item.alt ?? item.title}
-                  draggable={false}
-                  loading={ringDist <= 4 ? "eager" : "lazy"}
-                  decoding="async"
-                  onError={() => {
-                    setFailedImages((prev) =>
-                      prev[item.image] ? prev : { ...prev, [item.image]: true },
-                    );
-                  }}
-                  className="block size-full object-cover transition-transform duration-500 ease-out group-data-[centered=true]:group-hover:scale-[1.03]"
-                />
-              ) : (
+        {/* Subtle reflective obsidian floor horizon line */}
+        <div
+          aria-hidden="true"
+          style={{ top: `${cardSize + 29}px` }}
+          className="pointer-events-none absolute inset-x-[4%] h-px opacity-55"
+        >
+          <div
+            className="size-full"
+            style={{
+              background:
+                "linear-gradient(90deg, transparent 0%, rgba(127,76,153,0.4) 20%, rgba(243,139,84,0.55) 50%, rgba(217,47,82,0.45) 80%, transparent 100%)",
+            }}
+          />
+        </div>
+
+        {/* Soft floor reflection sheen */}
+        <div
+          aria-hidden="true"
+          style={{ top: `${cardSize + 30}px`, height: `${reflectionHeight + 24}px` }}
+          className="pointer-events-none absolute inset-x-0 opacity-35"
+        >
+          <div
+            className="size-full"
+            style={{
+              background:
+                "radial-gradient(ellipse 65% 100% at 50% 0%, rgba(217,47,82,0.22) 0%, rgba(127,76,153,0.12) 45%, transparent 78%)",
+            }}
+          />
+        </div>
+
+        <div
+          className="relative size-full"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          {virtualItems.map(({ item, srcIndex, vIndex, key }) => {
+            const showFallback = !item.image || Boolean(failedImages[item.image]);
+            const isActiveCard = srcIndex === safeActive;
+            const ringDist = Math.min(
+              Math.abs(srcIndex - safeActive),
+              total - Math.abs(srcIndex - safeActive),
+            );
+            return (
+              <button
+                key={key}
+                type="button"
+                ref={(node) => {
+                  cardRefs.current[vIndex] = node;
+                }}
+                data-vindex={vIndex}
+                data-srcindex={srcIndex}
+                data-centered={isActiveCard ? "true" : "false"}
+                aria-label={`${item.title}${item.subtitle ? ` — ${item.subtitle}` : ""}`}
+                style={{
+                  width: `${cardSize}px`,
+                  top: "0px",
+                  transformStyle: "preserve-3d",
+                  transformOrigin: "center center",
+                }}
+                className="group absolute left-1/2 cursor-pointer border-0 bg-transparent p-0 text-left will-change-transform focus-visible:outline-none"
+              >
+                {/* Crisp square album cover — zero haze or grey veil */}
                 <div
-                  style={{ background: getFallbackBackground(item.accent) }}
-                  className="flex size-full flex-col items-center justify-center p-6 text-center"
+                  style={{ width: `${cardSize}px`, height: `${cardSize}px` }}
+                  className="relative overflow-hidden rounded-[calc(var(--radius-image)*0.85)] border border-[rgba(255,224,206,0.2)] bg-card shadow-[0_20px_50px_-14px_rgba(0,0,0,0.92)] transition-[border-color,box-shadow] duration-300 group-data-[centered=true]:border-[rgba(255,236,224,0.5)] group-data-[centered=true]:shadow-[0_32px_76px_-18px_rgba(0,0,0,0.95),0_0_46px_-12px_color-mix(in_srgb,var(--accent)_45%,transparent),0_0_0_1px_rgba(255,244,236,0.3)]"
                 >
-                  <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/70">
-                    {item.source === "spotify" ? "Spotify Audio" : "Official Release"}
-                  </span>
-                  <span className="mt-2 font-[family-name:var(--font-heading)] text-lg font-semibold leading-tight text-white">
-                    {item.title}
-                  </span>
-                  {item.mood && (
-                    <span className="mt-2 text-[0.7rem] uppercase tracking-[0.12em] text-white/65">
-                      {item.mood}
-                    </span>
+                  {!showFallback ? (
+                    <img
+                      src={item.image}
+                      alt={item.alt ?? item.title}
+                      draggable={false}
+                      loading={ringDist <= 5 ? "eager" : "lazy"}
+                      decoding="async"
+                      onError={() => {
+                        setFailedImages((prev) =>
+                          prev[item.image] ? prev : { ...prev, [item.image]: true },
+                        );
+                      }}
+                      className="block size-full object-cover transition-transform duration-500 ease-out group-data-[centered=true]:group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div
+                      style={{ background: getFallbackBackground(item.accent) }}
+                      className="flex size-full flex-col items-center justify-center p-6 text-center"
+                    >
+                      <span className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-white/75">
+                        {item.source === "spotify" ? "Spotify Audio" : "Official Release"}
+                      </span>
+                      <span className="mt-2 font-[family-name:var(--font-heading)] text-lg font-semibold leading-tight text-white">
+                        {item.title}
+                      </span>
+                      {item.mood && (
+                        <span className="mt-2 text-[0.7rem] uppercase tracking-[0.12em] text-white/70">
+                          {item.mood}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-            </button>
-          );
-        })}
+
+                {/* Iconic iTunes glossy mirror reflection underneath */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: `${cardSize}px`,
+                    height: `${reflectionHeight}px`,
+                    marginTop: "3px",
+                    WebkitMaskImage:
+                      "linear-gradient(to bottom, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.14) 48%, rgba(0,0,0,0) 94%)",
+                    maskImage:
+                      "linear-gradient(to bottom, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.14) 48%, rgba(0,0,0,0) 94%)",
+                  }}
+                  className="pointer-events-none relative overflow-hidden rounded-[calc(var(--radius-image)*0.85)]"
+                >
+                  {!showFallback ? (
+                    <img
+                      src={item.image}
+                      alt=""
+                      draggable={false}
+                      loading={ringDist <= 5 ? "eager" : "lazy"}
+                      decoding="async"
+                      style={{
+                        width: `${cardSize}px`,
+                        height: `${cardSize}px`,
+                        transform: "scaleY(-1)",
+                        transformOrigin: "center center",
+                      }}
+                      className="absolute top-0 left-0 block object-cover"
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: `${cardSize}px`,
+                        height: `${cardSize}px`,
+                        background: getFallbackBackground(item.accent),
+                        transform: "scaleY(-1)",
+                        transformOrigin: "center center",
+                      }}
+                      className="absolute top-0 left-0"
+                    />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {current && (
-        <div className="relative mx-auto mt-[clamp(0.25rem,0.8vw,0.5rem)] flex w-[var(--container)] flex-col items-center gap-6 text-center">
+        <div className="relative mx-auto -mt-2 flex w-[var(--container)] flex-col items-center gap-5 text-center">
           <div ref={captionRef} aria-live="polite" className="flex flex-col items-center gap-1.5">
             <div className="flex flex-wrap items-center justify-center gap-2">
               {current.source && (
@@ -541,7 +670,9 @@ const LiquidGlassCarousel = ({
                   <span
                     className={cn(
                       "size-1.5 rounded-full",
-                      current.source === "spotify" ? "bg-[#1db954] shadow-[0_0_8px_#1db954]" : "bg-accent shadow-[0_0_8px_var(--accent)]",
+                      current.source === "spotify"
+                        ? "bg-[#1db954] shadow-[0_0_8px_#1db954]"
+                        : "bg-accent shadow-[0_0_8px_var(--accent)]",
                     )}
                     aria-hidden="true"
                   />
@@ -564,71 +695,90 @@ const LiquidGlassCarousel = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              aria-label="Previous release"
-              onClick={() => goRef.current(-1)}
-              className="btn-secondary size-11 !min-h-0 !rounded-full !p-0"
-            >
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" className="size-4 -scale-x-100">
-                <path
-                  d="M2 9h13M10 4l5 5-5 5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            {onPlayItem && (
+          {/* Liquid glass Cover Flow control dock with classic scrubber bar */}
+          <div className="liquid-track-panel flex w-full max-w-[34rem] flex-col items-center gap-4 rounded-[1.5rem] px-5 py-4 sm:px-6">
+            <div className="flex w-full flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => onPlayItem(safeActive)}
-                className="btn-primary min-w-[10.5rem]"
+                aria-label="Previous release"
+                onClick={() => stepRef.current(-1)}
+                className="btn-secondary size-11 !min-h-0 !rounded-full !p-0"
               >
-                {isCurrentPlaying ? (
-                  <>
-                    <Pause className="size-4 fill-current" aria-hidden="true" />
-                    Playing Now
-                  </>
-                ) : current.source === "spotify" ? (
-                  <>
-                    <ExternalLink className="size-4" aria-hidden="true" />
-                    {current.playLabel ?? "Open in Spotify"}
-                  </>
-                ) : (
-                  <>
-                    <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
-                    {current.playLabel ?? "Play Video"}
-                  </>
-                )}
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" className="size-4 -scale-x-100">
+                  <path
+                    d="M2 9h13M10 4l5 5-5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </button>
+
+              {onPlayItem && (
+                <button
+                  type="button"
+                  onClick={() => onPlayItem(safeActive)}
+                  className="btn-primary min-w-[11rem]"
+                >
+                  {isCurrentPlaying ? (
+                    <>
+                      <Pause className="size-4 fill-current" aria-hidden="true" />
+                      Playing Now
+                    </>
+                  ) : current.source === "spotify" ? (
+                    <>
+                      <ExternalLink className="size-4" aria-hidden="true" />
+                      {current.playLabel ?? "Open in Spotify"}
+                    </>
+                  ) : (
+                    <>
+                      <Play className="ml-0.5 size-4 fill-current" aria-hidden="true" />
+                      {current.playLabel ?? "Play Video"}
+                    </>
+                  )}
+                </button>
+              )}
+
+              <button
+                type="button"
+                aria-label="Next release"
+                onClick={() => stepRef.current(1)}
+                className="btn-secondary size-11 !min-h-0 !rounded-full !p-0"
+              >
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" className="size-4">
+                  <path
+                    d="M2 9h13M10 4l5 5-5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {items.length > 1 && (
+              <div className="flex w-full items-center gap-3">
+                <span className="w-8 shrink-0 text-left text-[0.7rem] font-semibold tabular-nums text-foreground">
+                  {String(safeActive + 1).padStart(2, "0")}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={items.length - 1}
+                  step={1}
+                  value={safeActive}
+                  onChange={(e) => goToRef.current(Number(e.target.value))}
+                  aria-label="Browse releases with Cover Flow scrubber"
+                  className="coverflow-scrubber"
+                />
+                <span className="w-8 shrink-0 text-right text-[0.7rem] font-medium tabular-nums text-muted-foreground">
+                  {String(items.length).padStart(2, "0")}
+                </span>
+              </div>
             )}
 
-            <button
-              type="button"
-              aria-label="Next release"
-              onClick={() => goRef.current(1)}
-              className="btn-secondary size-11 !min-h-0 !rounded-full !p-0"
-            >
-              <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" className="size-4">
-                <path
-                  d="M2 9h13M10 4l5 5-5 5"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[length:var(--text-label)] text-muted-foreground">
-            <span className="tabular-nums font-semibold text-foreground">
-              {String(safeActive + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-            </span>
             {current.href && (
               <a
                 href={current.href}
