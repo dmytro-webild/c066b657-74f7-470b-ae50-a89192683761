@@ -115,7 +115,6 @@ export default function HomePage() {
             <>
               {FILTERS.map((item) => {
                 const selected = filter === item.id;
-                const isSpotifyFilter = item.id === "spotify";
                 return (
                   <button
                     key={item.id}
@@ -124,19 +123,12 @@ export default function HomePage() {
                     aria-pressed={selected}
                     className={
                       selected
-                        ? isSpotifyFilter
-                          ? "spotify-glass-tab-active inline-flex min-h-0 items-center gap-2 rounded-full px-4 py-2 text-[length:var(--text-label)] font-semibold transition-colors"
-                          : "btn-primary min-h-0 !rounded-full px-4 py-2 text-[length:var(--text-label)]"
+                        ? "btn-primary min-h-0 !rounded-full px-4 py-2 text-[length:var(--text-label)]"
                         : "inline-flex items-center gap-2 rounded-full border border-transparent px-4 py-2 text-[length:var(--text-label)] font-semibold text-muted-foreground transition-colors hover:border-[var(--glass-border)] hover:bg-white/[0.06] hover:text-foreground"
                     }
                   >
                     {item.id === "youtube" && <Video className="size-3.5" aria-hidden="true" />}
-                    {item.id === "spotify" && (
-                      <Music
-                        className={`size-3.5 ${selected ? "text-[#07190e]" : "text-[#1ed760]"}`}
-                        aria-hidden="true"
-                      />
-                    )}
+                    {item.id === "spotify" && <Music className="size-3.5" aria-hidden="true" />}
                     <span>{item.label}</span>
                     <span className="tabular-nums opacity-75">{item.count}</span>
                   </button>
@@ -146,17 +138,13 @@ export default function HomePage() {
           }
           footerSlot={
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="spotify-glass-window flex flex-col gap-4 p-4 sm:p-5 lg:col-span-5">
-                <div className="flex items-start justify-between gap-3">
+              <div className="kit-card flex flex-col gap-4 p-4 sm:p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2">
                   <div>
-                    <p className="spotify-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.08em]">
-                      <span
-                        className="size-1.5 rounded-full bg-[#1ed760] shadow-[0_0_8px_#1ed760]"
-                        aria-hidden="true"
-                      />
-                      Spotify
+                    <p className="text-[length:var(--text-label)] font-semibold uppercase tracking-[0.08em] text-accent">
+                      Spotify Embed
                     </p>
-                    <h3 className="mt-2 text-[length:var(--text-body-lg)] font-semibold leading-tight text-[#f1fff6]">
+                    <h3 className="mt-0.5 text-[length:var(--text-body-lg)] font-semibold leading-tight text-foreground">
                       Top Tracks on Spotify
                     </h3>
                   </div>
@@ -164,13 +152,13 @@ export default function HomePage() {
                     href={ARTIST.spotifyArtistUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#1ed760]/35 bg-[#1db954]/15 px-3 py-1.5 text-[length:var(--text-label)] font-semibold text-[#c9ffdc] transition-colors hover:border-[#1ed760]/65 hover:bg-[#1db954]/28 hover:text-white"
+                    className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
                   >
                     Profile
                     <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                 </div>
-                <div className="spotify-glass-frame overflow-hidden rounded-[calc(var(--radius-image)*0.75)]">
+                <div className="overflow-hidden rounded-[calc(var(--radius-image)*0.75)] border border-[var(--glass-border)] bg-[color-mix(in_srgb,var(--deep)_65%,transparent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]">
                   <iframe
                     src={ARTIST.spotifyEmbedUrl}
                     title={`${ARTIST.name} Top Tracks on Spotify`}
@@ -195,26 +183,15 @@ export default function HomePage() {
                           : "Spotify Singles & Top Tracks"}
                     </h3>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <a
-                      href={ARTIST.youtubeMusicUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
-                    >
-                      YouTube Music
-                      <ExternalLink className="size-3" aria-hidden="true" />
-                    </a>
-                    <a
-                      href={ARTIST.youtubeChannelUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
-                    >
-                      YouTube Channel
-                      <ExternalLink className="size-3" aria-hidden="true" />
-                    </a>
-                  </div>
+                  <a
+                    href={ARTIST.youtubeChannelUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-link shrink-0 text-[length:var(--text-label)] underline decoration-border underline-offset-4 hover:decoration-current"
+                  >
+                    YouTube Channel
+                    <ExternalLink className="size-3" aria-hidden="true" />
+                  </a>
                 </div>
 
                 <ul className="grid max-h-[340px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
@@ -290,10 +267,6 @@ export default function HomePage() {
             {
               text: "YouTube",
               href: ARTIST.youtubeChannelUrl,
-            },
-            {
-              text: "YouTube Music",
-              href: ARTIST.youtubeMusicUrl,
             },
             {
               text: "SoundCloud",

@@ -77,10 +77,6 @@ export default function Layout() {
                 href: ARTIST.youtubeChannelUrl,
               },
               {
-                text: "YouTube Music",
-                href: ARTIST.youtubeMusicUrl,
-              },
-              {
                 text: "SoundCloud",
                 href: "https://soundcloud.com/tusharrmedade",
               },

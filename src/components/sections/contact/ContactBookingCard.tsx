@@ -69,7 +69,7 @@ const ContactBookingCard = ({
         className="pointer-events-none absolute -right-[10%] bottom-[6%] h-[24rem] w-[30rem] rounded-full opacity-48 mix-blend-screen blur-[105px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,42,77,0.3) 0%, rgba(184,15,46,0.24) 46%, rgba(255,92,158,0.22) 68%, transparent 80%)",
+            "radial-gradient(circle, rgba(243,139,84,0.26) 0%, rgba(217,47,82,0.2) 46%, rgba(127,76,153,0.18) 68%, transparent 80%)",
         }}
       />
       <div className="relative mx-auto w-[var(--container)]">

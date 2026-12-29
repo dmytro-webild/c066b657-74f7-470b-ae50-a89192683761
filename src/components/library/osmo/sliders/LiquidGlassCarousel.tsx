@@ -469,13 +469,13 @@ const LiquidGlassCarousel = ({
         className,
       )}
     >
-      {/* Atmospheric red-crimson-pink stage backlight behind center cover */}
+      {/* Atmospheric crimson-sunset-plum stage backlight behind center cover */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-[39%] h-[24rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-55 mix-blend-screen blur-[100px]"
+        className="pointer-events-none absolute left-1/2 top-[39%] h-[24rem] w-[48rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,42,77,0.32) 0%, rgba(184,15,46,0.28) 38%, rgba(255,92,158,0.26) 66%, transparent 82%)",
+            "radial-gradient(circle, rgba(243,139,84,0.28) 0%, rgba(217,47,82,0.26) 38%, rgba(127,76,153,0.22) 66%, transparent 82%)",
         }}
       />
 
@@ -518,13 +518,13 @@ const LiquidGlassCarousel = ({
         <div
           aria-hidden="true"
           style={{ top: `${cardSize + 29}px` }}
-          className="pointer-events-none absolute inset-x-[4%] h-px opacity-60"
+          className="pointer-events-none absolute inset-x-[4%] h-px opacity-55"
         >
           <div
             className="size-full"
             style={{
               background:
-                "linear-gradient(90deg, transparent 0%, rgba(255,92,158,0.48) 20%, rgba(255,42,77,0.62) 50%, rgba(184,15,46,0.52) 80%, transparent 100%)",
+                "linear-gradient(90deg, transparent 0%, rgba(127,76,153,0.4) 20%, rgba(243,139,84,0.55) 50%, rgba(217,47,82,0.45) 80%, transparent 100%)",
             }}
           />
         </div>
@@ -533,13 +533,13 @@ const LiquidGlassCarousel = ({
         <div
           aria-hidden="true"
           style={{ top: `${cardSize + 30}px`, height: `${reflectionHeight + 24}px` }}
-          className="pointer-events-none absolute inset-x-0 opacity-38"
+          className="pointer-events-none absolute inset-x-0 opacity-35"
         >
           <div
             className="size-full"
             style={{
               background:
-                "radial-gradient(ellipse 65% 100% at 50% 0%, rgba(184,15,46,0.26) 0%, rgba(255,92,158,0.16) 45%, transparent 78%)",
+                "radial-gradient(ellipse 65% 100% at 50% 0%, rgba(217,47,82,0.22) 0%, rgba(127,76,153,0.12) 45%, transparent 78%)",
             }}
           />
         </div>
@@ -666,19 +666,12 @@ const LiquidGlassCarousel = ({
           <div ref={captionRef} aria-live="polite" className="flex flex-col items-center gap-1.5">
             <div className="flex flex-wrap items-center justify-center gap-2">
               {current.source && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[length:var(--text-label)] font-semibold",
-                    current.source === "spotify"
-                      ? "spotify-glass-pill"
-                      : "glass-pill text-foreground",
-                  )}
-                >
+                <span className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[length:var(--text-label)] font-semibold text-foreground">
                   <span
                     className={cn(
                       "size-1.5 rounded-full",
                       current.source === "spotify"
-                        ? "bg-[#1ed760] shadow-[0_0_8px_#1ed760]"
+                        ? "bg-[#1db954] shadow-[0_0_8px_#1db954]"
                         : "bg-accent shadow-[0_0_8px_var(--accent)]",
                     )}
                     aria-hidden="true"

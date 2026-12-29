@@ -82,7 +82,7 @@ const FooterCycleWordmark = ({
         className="pointer-events-none absolute left-1/2 top-0 h-[18rem] w-[54rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-48 mix-blend-screen blur-[100px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(255,42,77,0.36) 0%, rgba(184,15,46,0.28) 42%, rgba(255,92,158,0.24) 66%, transparent 78%)",
+            "radial-gradient(circle, rgba(243,139,84,0.34) 0%, rgba(217,47,82,0.22) 42%, rgba(127,76,153,0.2) 66%, transparent 78%)",
         }}
       />
 
